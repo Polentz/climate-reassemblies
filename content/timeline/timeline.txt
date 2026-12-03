@@ -1,0 +1,129 @@
+Title: Timeline
+
+----
+
+Intro: A decade of citizens deliberating on climate. <em>Hover a dot to explore.</em>
+
+----
+
+Topics:
+
+-
+  date: 2016
+  title: Irish Citizens' Assembly
+  summary: >
+    99 randomly selected citizens consider, among other questions, how
+    Ireland could become a leader in tackling climate change.
+  materials:
+    -
+      category: Documentation
+      title: Final report
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Interview
+      title: A member looks back
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+-
+  date: 2019
+  title: Convention Citoyenne pour le Climat
+  summary: >
+    150 French citizens are asked how to cut greenhouse gas emissions by
+    at least 40% by 2030, in a spirit of social justice.
+  materials:
+    -
+      category: Article
+      title: What happened to the 149 proposals
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Quotation
+      title: “We are not experts, and that is the point.”
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Tool
+      title: Facilitation toolkit
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+-
+  date: 2020
+  title: Climate Assembly UK
+  summary: >
+    108 people from across the UK meet to discuss how the country should
+    reach net zero by 2050.
+  materials:
+    -
+      category: Documentation
+      title: The path to net zero
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Definition
+      title: Sortition
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+-
+  date: 2021
+  title: Bürgerrat Klima
+  summary: >
+    160 residents of Germany draw up recommendations on how to meet the
+    Paris Agreement's 1.5 °C target.
+  materials:
+    -
+      category: Interview
+      title: Voices from the Bürgerrat
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Article
+      title: From recommendations to policy
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Quotation
+      title: “Listening was the hardest part.”
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Tool
+      title: Recruitment by lot
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+-
+  date: 2021
+  title: Global Assembly
+  summary: >
+    A first attempt at a global citizens' assembly on the climate and
+    ecological crisis, presented at COP26.
+  materials:
+    -
+      category: Documentation
+      title: People's Declaration
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+-
+  date: 2025
+  title: Climate ReAssemblies
+  summary: >
+    Looking back at the assemblies, and what they leave behind.
+  materials:
+    -
+      category: Article
+      title: Collect & ReAssemble
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+    -
+      category: Tool
+      title: Reading the archive
+      text: '<p>Placeholder text for a material. Replace it in the Panel.</p>'
+      link: ""
+
+----
+
+Description: 
+
+----
+
+Uuid: fqzkst0ps2fydgvw
