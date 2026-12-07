@@ -13,15 +13,22 @@
 
     --letter-spacing: 0px;
 
+    /* Height of the top bar (title and page nav); the cards start below it. */
+    --header-height: 6rem;
+
     /* Width of a section's vertical tab, and how far each stacked card is offset. */
-    --tab-width: 5rem;
+    --tab-width: 4rem;
 
     /* Fluid type scale: each size grows smoothly with the window width,
        from its minimum on phones (~375px) to its maximum on desktops (~1440px). */
-    --font-size-display: clamp(3rem, 1.5rem + 7vw, 8rem);
+    /* --font-size-display: clamp(3rem, 1.5rem + 7vw, 8rem);
     --font-size-large: clamp(1.5rem, 1.25rem + 1vw, 2rem);
     --font-size-body: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-    --font-size-small: clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem);
+    --font-size-small: clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem); */
+    --font-size-display: 6rem;
+    --font-size-large: 1.5rem;
+    --font-size-body: 1rem;
+    --font-size-small: 0.9rem;
 
     /* Fluid spacing scale for padding, margins and gaps. Same idea as the type scale:
        the max is the original desktop value, the min is roughly half of it on phones. */
@@ -29,8 +36,9 @@
     /* 2rem */
     --space-l: clamp(1.5rem, 0.9rem + 2.5vw, 3rem);
     /* 3rem */
-    --space-xl: clamp(2rem, 1.2rem + 3.4vw, 4rem);
+    /* --space-xl: clamp(2rem, 1.2rem + 3.4vw, 4rem); */
     /* 4rem */
+    --space-xl: 5rem;
     --space-2xl: clamp(3rem, 1.8rem + 5vw, 6rem);
     /* 6rem */
     --space-3xl: clamp(2rem, 9vw, 8rem);
@@ -41,6 +49,7 @@
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-display);
     line-height: 1;
+    margin-bottom: 2rem;
 }
 
 .text-style-h3 {

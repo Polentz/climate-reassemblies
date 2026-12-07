@@ -756,9 +756,9 @@ const handleVideoPlayers = (scope = document) => {
 const handleInfo = () => {
     const button = document.getElementById("info-button");
     const main = document.querySelector(".main");
-    const footer = document.getElementById("footer");
+    const info = document.getElementById("info");
     const header = document.querySelector(".header");
-    if (!button || !main || !footer) return;
+    if (!button || !main || !info) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let open = false;
@@ -773,9 +773,9 @@ const handleInfo = () => {
         else button.removeAttribute("aria-label");
         // header.classList.toggle("info-open", open);
         if (open) {
-            footer.style.visibility = "visible";
+            info.style.visibility = "visible";
             header.classList.add("info-open");
-            // document.body.classList.add("footer-open");
+            // document.body.classList.add("info-open");
         }
 
         gsap.to(main, {
@@ -785,9 +785,9 @@ const handleInfo = () => {
             overwrite: true,
             onComplete: () => {
                 if (open) return;
-                footer.style.visibility = "";
+                info.style.visibility = "";
                 header.classList.remove("info-open");
-                // document.body.classList.remove("footer-open");
+                // document.body.classList.remove("info-open");
             }
         });
     });

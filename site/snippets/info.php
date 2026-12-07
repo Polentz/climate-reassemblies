@@ -1,7 +1,7 @@
-<footer id="footer" class="footer">
-    <div class="footer-layout-wrapper">
-        <div class="footer-top">
-            <div class="footer-block footer-contact">
+<section id="info" class="info">
+    <div class="info-layout-wrapper">
+        <div class="info-top">
+            <div class="info-block info-contact">
                 <h2 class="text-style-h2">
                     <?= $site->contactTitle()->or($site->title())->esc() ?>
                 </h2>
@@ -11,7 +11,7 @@
                     </h3>
                 <?php endif ?>
                 <?php if ($site->email()->isNotEmpty()): ?>
-                    <ul class="footer-links">
+                    <ul class="info-links">
                         <li><?= Html::email($site->email()->value(), null, ['class' => 'text-style-p']) ?></li>
                     </ul>
                 <?php endif ?>
@@ -19,11 +19,11 @@
 
             <?php $partners = $site->partners()->toStructure() ?>
             <?php if ($partners->isNotEmpty()): ?>
-                <div class="footer-block footer-partners">
+                <div class="info-block info-partners">
                     <h2 class="text-style-label">Partners</h2>
-                    <ul class="footer-partner-list">
+                    <ul class="info-partner-list">
                         <?php foreach ($partners as $partner): ?>
-                            <li class="footer-partner">
+                            <li class="info-partner">
                                 <?php if ($logo = $partner->logo()->toFile()): ?>
                                     <img src="<?= $logo->url() ?>" alt="<?= $logo->alt()->or($partner->name())->esc('attr') ?>">
                                 <?php endif ?>
@@ -43,9 +43,9 @@
 
             <?php $credits = $site->credits()->toStructure() ?>
             <?php if ($credits->isNotEmpty()): ?>
-                <div class="footer-block footer-credits">
+                <div class="info-block info-credits">
                     <h2 class="text-style-label">Credits</h2>
-                    <ul class="footer-credit-list">
+                    <ul class="info-credit-list">
                         <?php foreach ($credits as $credit): ?>
                             <li class="text-style-caption"><span
                                     class="text-style-label"><?= $credit->role()->esc() ?></span><br><?= $credit->name()->esc() ?>
@@ -56,13 +56,13 @@
             <?php endif ?>
         </div>
 
-        <div class="footer-bottom">
+        <div class="info-bottom">
             <p class="text-style-caption">&copy; <?= date('Y') ?>
                 <?= $site->copyright()->or($site->title() . '. All rights reserved.')->esc() ?>
             </p>
             <?php $legal = $site->legalLinks()->toStructure() ?>
             <?php if ($legal->isNotEmpty()): ?>
-                <ul class="footer-legal">
+                <ul class="info-legal">
                     <?php foreach ($legal as $link): ?>
                         <li><a class="text-style-caption"
                                 href="<?= $link->link()->toUrl() ?? '#' ?>"><?= $link->label()->esc() ?></a></li>
@@ -71,4 +71,4 @@
             <?php endif ?>
         </div>
     </div>
-</footer>
+</section>

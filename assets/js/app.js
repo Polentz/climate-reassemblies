@@ -184,7 +184,7 @@ const planReassemblySlots = () => {
 
 const runCycle = () => {
   const measure = measureLine();
-  const vOffset = measure.fontHeight * 1.3;
+  const vOffset = measure.fontHeight * 0.5; // vertical offset for the motion track
   const canMoveUp = measure.containerRect.top - vOffset >= 0;
   const canMoveDown = measure.containerRect.bottom + vOffset <= window.innerHeight;
 

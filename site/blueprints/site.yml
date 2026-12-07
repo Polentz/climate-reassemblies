@@ -14,8 +14,8 @@ tabs:
             type: pages
             templates:
               - home
-              - resources
-              - default
+              - page
+              # - default
       sidebar:
         width: 1/3
         sections:

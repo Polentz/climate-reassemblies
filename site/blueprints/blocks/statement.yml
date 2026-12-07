@@ -3,11 +3,15 @@ icon: text
 preview: fields
 wysiwyg: true
 fields:
+  title:
+    label: Title
+    type: writer
+    marks: false
+    nodes: false
   lead:
     label: Lead text
     help: Shown in large type. Each paragraph becomes its own heading.
     type: writer
-    marks:
     marks:
       - italic
       - underline
