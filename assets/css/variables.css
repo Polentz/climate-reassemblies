@@ -28,7 +28,8 @@
     --font-size-display: 6rem;
     --font-size-large: 1.5rem;
     --font-size-body: 1rem;
-    --font-size-small: 0.9rem;
+    --font-size-small: 0.75rem;
+    --font-size-nav: 1.25rem;
 
     /* Fluid spacing scale for padding, margins and gaps. Same idea as the type scale:
        the max is the original desktop value, the min is roughly half of it on phones. */
@@ -43,6 +44,10 @@
     /* 6rem */
     --space-3xl: clamp(2rem, 9vw, 8rem);
     /* 8rem */
+
+    /* Breathing room: space between blocks, and between and inside cards. */
+    --space-block: clamp(4rem, 10vw, 10rem);
+    --space-inner: var(--space-l);
 }
 
 .text-style-h2 {
@@ -63,7 +68,7 @@
     font-weight: 400;
     font-style: normal;
     font-size: var(--font-size-body);
-    line-height: 1.2;
+    line-height: 1.5;
 }
 
 .text-style-quote {
@@ -85,11 +90,11 @@
     font-size: var(--font-size-small);
     line-height: 1.4;
     text-transform: uppercase;
-    letter-spacing: 4px;
+    letter-spacing: 2px;
 }
 
 .text-style-caption {
-    font-family: "Inter", sans-serif;
+    font-family: "Apercu Medium", sans-serif;
     font-weight: 400;
     font-style: normal;
     font-size: var(--font-size-small);

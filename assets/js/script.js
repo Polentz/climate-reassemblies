@@ -765,6 +765,12 @@ const handleFlow = () => {
     const CLEAR = 16;   // breathing room where the spine stops short of text
     const MARGIN = 16;  // on narrow screens, distance between the content and the spine
     const RISE = 32;    // how far above the content the spine starts
+    const STAGGER = 0.1; // seconds between elements that fade in together
+
+    // What fades in as the head reaches it. Cards keep their box, which the line
+    // draws, and fade in what is inside.
+    const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
+        + ".timeline > .text-style-h2, .timeline-row, .timeline-footer";
 
     const svgElement = (name, attributes = {}) => {
         const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -781,6 +787,12 @@ const handleFlow = () => {
         const svg = svgElement("svg", { class: "flow", "aria-hidden": "true" });
         content.prepend(svg);
         content.classList.add("has-flow");
+
+        // Elements still waiting to fade in. Once shown, they stay.
+        let hidden = [...content.querySelectorAll(REVEAL)].map((element) => {
+            element.classList.add("reveal");
+            return { element, y: 0 };
+        });
 
         let strokes = []; // every line: its path, and the stretch of scrolling that draws it
         let cards = [];
@@ -917,6 +929,8 @@ const handleFlow = () => {
 
             dates = [...content.querySelectorAll(".timeline-date")]
                 .map((element) => ({ element, y: place(element).y }));
+
+            hidden.forEach((item) => (item.y = place(item.element).y));
         };
 
         // How far down the content the drawing should have got.
@@ -947,6 +961,15 @@ const handleFlow = () => {
                 parts.forEach(({ path }) => (path.style.visibility = done ? "hidden" : ""));
             });
             dates.forEach(({ element, y }) => element.classList.toggle("is-pending", y > at));
+
+            let shown = 0;
+            hidden = hidden.filter(({ element, y }) => {
+                if (y > at) return true;
+                // Capped, so a fast scroll doesn't leave a long queue of blank blocks.
+                element.style.animationDelay = `${Math.min(shown++, 4) * STAGGER}s`;
+                element.classList.add("is-visible");
+                return false;
+            });
         };
 
         let ticking = false;

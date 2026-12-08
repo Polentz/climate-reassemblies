@@ -3,6 +3,11 @@ icon: clock
 preview: fields
 wysiwyg: true
 fields:
+  title:
+    label: Title
+    type: writer
+    marks: false
+    nodes: false
   entries:
     label: Rows
     help: >

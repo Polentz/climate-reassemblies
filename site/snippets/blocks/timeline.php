@@ -1,6 +1,8 @@
 <?php /** @var Kirby\Cms\Block $block — milestones along a central line that draws on scroll */ ?>
 <div class="timeline">
-    <h2 class="text-style-h2">Timeline</h2>
+    <?php if ($block->title()->isNotEmpty()): ?>
+        <?= retag($block->title()->value(), 'h2', 'text-style-h2') ?>
+    <?php endif ?>
     <div class="timeline-track">
         <span class="timeline-line" aria-hidden="true"></span>
         <ol class="timeline-list">
