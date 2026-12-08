@@ -57,7 +57,7 @@ function retag(string $html, string $tag = 'p', ?string $class = null): string
 /**
  * Groups consecutive blocks that share the same wrapper, so the editor
  * can just list blocks in the Panel and the page still gets the
- * flex-column / grid containers the stylesheet expects.
+ * flex-column containers the stylesheet expects.
  *
  * @return array<int, array{wrapper: string|null, blocks: Block[]}>
  */
@@ -66,7 +66,6 @@ function groupBlocks(Blocks $blocks): array
     $wrappers = [
         'statement' => 'flex-column',
         'quotation' => 'flex-column',
-        'card'      => 'grid',
     ];
 
     $groups = [];

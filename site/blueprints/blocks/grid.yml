@@ -1,0 +1,22 @@
+name: Card grid
+icon: dashboard
+preview: fields
+wysiwyg: true
+fields:
+  columns:
+    label: Columns
+    type: toggles
+    default: "4"
+    required: true
+    options:
+      - value: "2"
+        text: 2 columns
+      - value: "3"
+        text: 3 columns
+      - value: "4"
+        text: 4 columns
+  cards:
+    label: Cards
+    type: blocks
+    fieldsets:
+      - card

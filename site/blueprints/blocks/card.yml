@@ -12,13 +12,6 @@ fields:
       - underline
       - link
       - clear
-  width:
-    label: Width
-    type: toggles
-    default: wide
-    options:
-      normal: 1/4 column
-      wide: 1/2 column
   body:
     label: Body text
     type: writer

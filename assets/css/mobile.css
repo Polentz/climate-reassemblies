@@ -1,0 +1,37 @@
+/* Small screens. Loaded after the template stylesheets, so it overrides them. */
+@media (max-width: 900px) {
+    :root {
+        --header-height: 5.5rem;
+        --tab-width: 2.5rem;
+        --font-size-display: clamp(2.5rem, 12vw, 6rem);
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: .75rem;
+        padding: 0 var(--space-m);
+    }
+
+    /* The title is one line that can't wrap, so it scales with the screen. */
+    h1 {
+        font-size: clamp(.8rem, 5vw, 2rem);
+    }
+
+    .header-nav {
+        gap: .5rem 1rem;
+        font-size: 1rem;
+    }
+
+    .section-nav-tab {
+        font-size: 1rem;
+        padding: 2rem .75rem;
+    }
+
+    .section-layout-wrapper {
+        /* Room for the line drawn down the left of the content. */
+        padding-left: calc(var(--tab-width) + 1.75rem);
+        padding-right: var(--space-m);
+    }
+}

@@ -9,13 +9,13 @@ columns:
       blocks:
         label: Content
         help: >
-          Statements and quotations stack in a column; cards sit in a 4-column grid.
+          Statements and quotations stack in a column; card grids have 2, 3 or 4 columns.
           Mark an item as collectable to show its "Collect" button.
         type: blocks
         fieldsets:
           - statement
           - quotation
-          - card
+          - grid
           - gallery
           - timeline
   sidebar:

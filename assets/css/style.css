@@ -97,19 +97,6 @@ body.is-loaded {
     text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-    :root {
-        --header-height: 8rem;
-    }
-
-    .header {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 0 var(--space-m);
-    }
-}
-
 h1 {
     position: relative;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
@@ -529,6 +516,14 @@ main {
     gap: var(--space-m);
 }
 
+.grid.columns-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid.columns-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
 .grid-item {
     height: fit-content;
     position: relative;
@@ -546,8 +541,14 @@ main {
     border-radius: 30px;
 }
 
-.grid-item.span-2 {
-    grid-column: span 2;
+/* One column on small screens. */
+@media (max-width: 900px) {
+
+    .grid,
+    .grid.columns-2,
+    .grid.columns-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .flex-column {
