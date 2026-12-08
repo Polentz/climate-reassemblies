@@ -582,8 +582,7 @@ main {
     line-height: 1.2;
 }
 
-/* --timeline-progress (0 to 1) is set by script.js. Without JS, or with reduced
-   motion, it stays at 1 and the line is simply there. */
+/* Static fallback without JS; the flowing line below takes its place. */
 .timeline-line {
     position: absolute;
     top: 0;
@@ -591,8 +590,6 @@ main {
     left: 50%;
     width: 1px;
     background: var(--color-black);
-    transform-origin: top;
-    transform: scaleY(var(--timeline-progress, 1));
 }
 
 .timeline-row {
@@ -736,6 +733,65 @@ main {
     .timeline-row.text-left .timeline-date::after {
         right: auto;
         left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+    }
+}
+
+/* The spine and its branches, built by handleFlow() in script.js. */
+.section-content.has-flow {
+    position: relative;
+}
+
+/* Wider gaps between blocks, so the spine has room to show between texts. */
+.section-content.has-flow,
+.has-flow .flex-column {
+    gap: var(--space-xl);
+}
+
+.flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.flow path {
+    fill: none;
+    stroke: var(--color-black);
+    stroke-width: 1;
+    transition: stroke-dashoffset .3s ease-out;
+}
+
+.flow circle {
+    fill: var(--color-black);
+}
+
+.has-flow .timeline-line {
+    visibility: hidden;
+}
+
+/* The SVG draws these rules, so the CSS borders step aside. They keep their
+   width, so nothing shifts. */
+.has-flow .flex-column-item:has(> .text-style-quote),
+.has-flow .timeline-track {
+    border-color: transparent;
+}
+
+/* A card's border is transparent until the SVG has finished drawing it. */
+.has-flow .grid-item {
+    border-color: transparent;
+    background-clip: padding-box;
+    transition: border-radius .3s ease;
+}
+
+.has-flow .grid-item.is-drawn {
+    border-color: var(--color-black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flow path {
+        transition: none;
     }
 }
 

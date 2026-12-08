@@ -753,46 +753,222 @@ const handleVideoPlayers = (scope = document) => {
     });
 };
 
-// Each timeline's line grows to follow the reader down the page, and a milestone's
-// circle pops in as the line reaches it. The page itself never scrolls: the card
-// (.section) does, so that is what's listened to.
-const handleTimelines = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+// A spine down the middle of the page that draws itself as the card scrolls. Rules and
+// card borders branch out from it as it reaches them, and it breaks around any text
+// that sits across the middle. On narrow screens it runs down the left.
+const handleFlow = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 900px)");
 
-    // How far down the window the tip of the line sits.
-    const TIP = 0.7;
+    const TIP = 0.7;    // how far down the window the head of the spine sits
+    const BRANCH = 240; // scroll distance it takes a rule to grow out
+    const CLEAR = 16;   // breathing room where the spine stops short of text
+    const MARGIN = 16;  // on narrow screens, distance between the content and the spine
+    const RISE = 32;    // how far above the content the spine starts
 
-    document.querySelectorAll(".timeline-track").forEach((track) => {
-        const section = track.closest(".section");
+    const svgElement = (name, attributes = {}) => {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        return element;
+    };
+
+    const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
+
+    document.querySelectorAll("[data-flow]").forEach((content) => {
+        const section = content.closest(".section");
         if (!section) return;
 
-        const dates = [...track.querySelectorAll(".timeline-date")];
+        const svg = svgElement("svg", { class: "flow", "aria-hidden": "true" });
+        content.prepend(svg);
+        content.classList.add("has-flow");
+
+        let strokes = []; // every line: its path, and the stretch of scrolling that draws it
+        let cards = [];
+        let dates = [];
+        let end = 0;
+
+        // Where an element sits inside the content. offsetTop ignores transforms, so
+        // blocks that are still animating in are measured where they will end up.
+        const place = (element) => {
+            let x = 0, y = 0;
+            for (let node = element; node && node !== content; node = node.offsetParent) {
+                x += node.offsetLeft;
+                y += node.offsetTop;
+            }
+            return { x, y, width: element.offsetWidth, height: element.offsetHeight };
+        };
+
+        // Whether any of an element's text lies across the vertical line at x.
+        const textCrosses = (element, x) => {
+            const offset = place(element).x - element.getBoundingClientRect().left;
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            while (walker.nextNode()) {
+                if (!walker.currentNode.textContent.trim()) continue;
+                range.selectNodeContents(walker.currentNode);
+                const crosses = [...range.getClientRects()]
+                    .some((r) => r.left + offset < x + CLEAR && r.right + offset > x - CLEAR);
+                if (crosses) return true;
+            }
+            return false;
+        };
+
+        // Adds one line through the points, drawn while the head goes from `from` to `to`.
+        const stroke = (points, from, to) => {
+            const length = points.slice(1).reduce((sum, [x, y], i) =>
+                sum + Math.abs(x - points[i][0]) + Math.abs(y - points[i][1]), 0);
+            if (length < 1) return null;
+
+            const path = svgElement("path", { d: "M" + points.map((p) => p.join(" ")).join(" L") });
+            path.style.strokeDasharray = `${length} ${length}`;
+            path.style.strokeDashoffset = length;
+            svg.append(path);
+
+            const item = { path, length, from, to };
+            strokes.push(item);
+            end = Math.max(end, to);
+            return item;
+        };
+
+        const build = () => {
+            const width = content.clientWidth;
+            const height = content.clientHeight;
+            if (!width || !height) return;
+
+            svg.replaceChildren();
+            strokes = [];
+            end = height;
+
+            const spine = narrow.matches ? -MARGIN + 0.5 : Math.round(width / 2) + 0.5;
+            const gaps = [];   // stretches the spine skips
+            const detours = []; // stretches where it runs at another x
+
+            // A horizontal rule growing out from x towards both ends of a block.
+            const rule = (x, box, y) => {
+                [box.x, box.x + box.width].forEach((to) => {
+                    // On narrow screens the spine is left of the block, so one branch does it.
+                    if (narrow.matches && to === box.x) return;
+                    stroke([[x, y], [to, y]], y, y + BRANCH);
+                });
+            };
+
+            content.querySelectorAll(".flex-column-item, .timeline-footer").forEach((element) => {
+                const box = place(element);
+                if (!box.height) return;
+
+                if (element.querySelector(":scope > .text-style-quote")) {
+                    const top = box.y + 0.5;
+                    const bottom = box.y + box.height - 0.5;
+                    rule(spine, box, top);
+                    rule(spine, box, bottom);
+                    if (!narrow.matches) gaps.push([top, bottom]);
+                } else if (textCrosses(element, spine)) {
+                    gaps.push([box.y - CLEAR, box.y + box.height + CLEAR]);
+                }
+            });
+
+            content.querySelectorAll(".timeline-track").forEach((element) => {
+                const box = place(element);
+                const top = box.y + 0.5;
+                const bottom = box.y + box.height - 0.5;
+                const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
+                const x = Math.round(box.x + line) + 0.5;
+
+                rule(spine, box, top);
+                rule(spine, box, bottom);
+
+                // On narrow screens the timeline's line is just inside the block.
+                if (x !== spine) {
+                    gaps.push([top, bottom]);
+                    detours.push([x, top, bottom]);
+                }
+            });
+
+            // Card borders: from the point of the top edge nearest the spine, round both
+            // ways, finishing together as the head passes the bottom of the card.
+            cards = [...content.querySelectorAll(".grid-item")].map((element) => {
+                const box = place(element);
+                const left = box.x + 0.5;
+                const right = box.x + box.width - 0.5;
+                const top = box.y + 0.5;
+                const bottom = box.y + box.height - 0.5;
+                const start = clamp(spine, left, right);
+                const to = top + Math.max(box.height, BRANCH);
+
+                const parts = [
+                    stroke([[start, top], [left, top], [left, bottom], [start, bottom]], top, to),
+                    stroke([[start, top], [right, top], [right, bottom], [start, bottom]], top, to),
+                ];
+                if (Math.abs(start - spine) > 1) parts.push(stroke([[spine, top], [start, top]], top, to));
+
+                return { element, parts: parts.filter(Boolean) };
+            });
+
+            // The spine itself: everything from the top down, minus the gaps.
+            let y = -RISE;
+            gaps.sort((a, b) => a[0] - b[0]).forEach(([from, to]) => {
+                if (from > y) stroke([[spine, y], [spine, from]], y, from);
+                y = Math.max(y, to);
+            });
+            if (height > y) stroke([[spine, y], [spine, height]], y, height);
+            detours.forEach(([x, from, to]) => stroke([[x, from], [x, to]], from, to));
+
+            svg.append(svgElement("circle", { cx: spine, cy: -RISE, r: 6 }));
+
+            dates = [...content.querySelectorAll(".timeline-date")]
+                .map((element) => ({ element, y: place(element).y }));
+        };
+
+        // How far down the content the drawing should have got.
+        const target = () => {
+            if (reduced.matches) return end;
+
+            const tip = window.innerHeight * TIP - content.getBoundingClientRect().top;
+
+            // The last blocks can't be scrolled as high as the tip, so make up the
+            // difference gradually over the final stretch of scrolling.
+            const remaining = Math.max(section.scrollHeight - section.clientHeight - section.scrollTop, 0);
+            const short = end - (tip + remaining);
+            if (short <= 0) return tip;
+            return tip + short * clamp(1 - remaining / Math.max(short * 2, 1));
+        };
+
+        const draw = () => {
+            const at = target();
+            const progress = ({ from, to }) => (to > from ? clamp((at - from) / (to - from)) : Number(at >= to));
+
+            strokes.forEach((item) => {
+                item.path.style.strokeDashoffset = item.length * (1 - progress(item));
+            });
+            // A finished card gets its real border back, so its rounded hover still works.
+            cards.forEach(({ element, parts }) => {
+                const done = parts.every((item) => progress(item) === 1);
+                element.classList.toggle("is-drawn", done);
+                parts.forEach(({ path }) => (path.style.visibility = done ? "hidden" : ""));
+            });
+            dates.forEach(({ element, y }) => element.classList.toggle("is-pending", y > at));
+        };
+
         let ticking = false;
-
-        const update = () => {
-            ticking = false;
-            const box = track.getBoundingClientRect();
-            // At the very bottom there is no more scrolling to do, so finish the line.
-            const atEnd = section.scrollTop + section.clientHeight >= section.scrollHeight - 2;
-            const tip = atEnd ? box.bottom : window.innerHeight * TIP;
-            const progress = Math.min(Math.max((tip - box.top) / box.height, 0), 1);
-
-            track.style.setProperty("--timeline-progress", progress);
-            dates.forEach((date) => {
-                date.classList.toggle("is-pending", date.getBoundingClientRect().top > tip);
+        let stale = true;
+        const request = (rebuild) => {
+            stale ||= rebuild === true;
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                ticking = false;
+                if (stale) build();
+                stale = false;
+                draw();
             });
         };
 
-        const request = () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(update);
-        };
-
-        section.addEventListener("scroll", request, { passive: true });
-        window.addEventListener("resize", request);
-        // Covers fonts loading and anything else that changes the timeline's height.
-        new ResizeObserver(request).observe(track);
+        section.addEventListener("scroll", () => request(), { passive: true });
+        window.addEventListener("resize", () => request(true));
+        reduced.addEventListener("change", () => request(true));
+        document.fonts.ready.then(() => request(true));
+        // Covers images loading and anything else that moves the blocks.
+        new ResizeObserver(() => request(true)).observe(content);
     });
 };
 
@@ -876,7 +1052,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleSections();
     handleCollection();
     handleVideoPlayers();
-    handleTimelines();
+    handleFlow();
     handleInfo();
 });
 

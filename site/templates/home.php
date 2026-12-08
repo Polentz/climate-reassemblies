@@ -11,7 +11,7 @@ $sectionCount = max($sections->count(), 1) + 1;
             <h2 class="section-nav-tab" role="tab" tabindex="0"><?= $page->title()->esc() ?></h2>
         </div>
         <div class="section-layout-wrapper">
-            <div class="section-content">
+            <div class="section-content" data-flow>
                 <?php foreach (groupBlocks($page->blocks()->toBlocks()) as $group): ?>
                     <?php if ($group['wrapper']): ?>
                         <div class="<?= $group['wrapper'] ?>">
