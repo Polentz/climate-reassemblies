@@ -568,6 +568,177 @@ main {
     border-bottom: solid 1px var(--color-black);
 }
 
+/* Timeline: two equal columns either side of a central line. */
+.timeline {
+    --timeline-gap: 5rem;
+    --timeline-dot: .75rem;
+}
+
+.timeline-track {
+    position: relative;
+    padding: var(--space-xl) 0;
+    font-family: "Apercu Medium", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-body);
+    line-height: 1.2;
+}
+
+/* --timeline-progress (0 to 1) is set by script.js. Without JS, or with reduced
+   motion, it stays at 1 and the line is simply there. */
+.timeline-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--color-black);
+    transform-origin: top;
+    transform: scaleY(var(--timeline-progress, 1));
+}
+
+.timeline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--timeline-gap);
+}
+
+.timeline-row+.timeline-row {
+    margin-top: 2rem;
+}
+
+.timeline-row.has-space {
+    margin-top: var(--space-2xl);
+}
+
+.timeline-aside,
+.timeline-text {
+    grid-row: 1;
+}
+
+.timeline-aside {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.timeline-text {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.timeline-row.text-left .timeline-aside {
+    grid-column: 2;
+}
+
+.timeline-row.text-left .timeline-text {
+    grid-column: 1;
+}
+
+.timeline-date {
+    position: relative;
+    font-size: 1.5rem;
+    text-align: right;
+}
+
+.timeline-row.text-left .timeline-date {
+    text-align: left;
+}
+
+.timeline-date-end {
+    margin-top: auto;
+}
+
+/* The milestone circle, pulled out of the date's column onto the line. */
+.timeline-date::after {
+    content: "";
+    position: absolute;
+    top: calc(.6em - var(--timeline-dot) / 2);
+    right: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+    width: var(--timeline-dot);
+    height: var(--timeline-dot);
+    border-radius: 50%;
+    background: var(--color-black);
+    transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.timeline-row.text-left .timeline-date::after {
+    right: auto;
+    left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+}
+
+.timeline-date.is-pending::after {
+    transform: scale(0);
+}
+
+.timeline ul {
+    list-style: disc;
+    padding-left: var(--space-m);
+}
+
+.timeline ol:not(.timeline-list) {
+    list-style: decimal;
+    padding-left: var(--space-m);
+}
+
+.timeline a {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.timeline-footer {
+    padding-top: var(--space-m);
+    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    line-height: 1.2;
+}
+
+/* Narrow screens: the line moves to the left edge and everything stacks beside it. */
+@media (max-width: 900px) {
+    .timeline {
+        --timeline-gap: 3rem;
+    }
+
+    .timeline-line {
+        left: calc(var(--timeline-dot) / 2);
+    }
+
+    .timeline-row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-m);
+        padding-left: calc(var(--timeline-gap) / 2 + var(--timeline-dot) / 2);
+    }
+
+    .timeline-aside {
+        display: contents;
+    }
+
+    .timeline-date {
+        order: 1;
+        text-align: left;
+    }
+
+    .timeline-text {
+        order: 2;
+    }
+
+    .timeline-note {
+        order: 3;
+    }
+
+    .timeline-date-end {
+        order: 4;
+        margin-top: 0;
+    }
+
+    .timeline-date::after,
+    .timeline-row.text-left .timeline-date::after {
+        right: auto;
+        left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+    }
+}
+
 .gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

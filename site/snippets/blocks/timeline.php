@@ -1,0 +1,29 @@
+<?php /** @var Kirby\Cms\Block $block — milestones along a central line that draws on scroll */ ?>
+<div class="timeline">
+    <h2 class="text-style-h2">Timeline</h2>
+    <div class="timeline-track">
+        <span class="timeline-line" aria-hidden="true"></span>
+        <ol class="timeline-list">
+            <?php foreach ($block->entries()->toStructure() as $entry): ?>
+                <li
+                    class="timeline-row<?= $entry->side()->value() === 'left' ? ' text-left' : '' ?><?= $entry->space()->toBool() ? ' has-space' : '' ?>">
+                    <div class="timeline-aside">
+                        <?php if ($entry->date()->isNotEmpty()): ?>
+                            <p class="timeline-date"><?= $entry->date()->esc() ?></p>
+                        <?php endif ?>
+                        <?php if ($entry->note()->isNotEmpty()): ?>
+                            <div class="timeline-note"><?= retag($entry->note()->value(), 'p', 'text-style-mono') ?></div>
+                        <?php endif ?>
+                        <?php if ($entry->end_date()->isNotEmpty()): ?>
+                            <p class="timeline-date timeline-date-end"><?= $entry->end_date()->esc() ?></p>
+                        <?php endif ?>
+                    </div>
+                    <div class="timeline-text text-style-p"><?= $entry->text() ?></div>
+                </li>
+            <?php endforeach ?>
+        </ol>
+    </div>
+    <?php if ($block->footer()->isNotEmpty()): ?>
+        <div class="timeline-footer"><?= $block->footer() ?></div>
+    <?php endif ?>
+</div>

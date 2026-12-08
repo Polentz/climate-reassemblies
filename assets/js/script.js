@@ -753,6 +753,49 @@ const handleVideoPlayers = (scope = document) => {
     });
 };
 
+// Each timeline's line grows to follow the reader down the page, and a milestone's
+// circle pops in as the line reaches it. The page itself never scrolls: the card
+// (.section) does, so that is what's listened to.
+const handleTimelines = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // How far down the window the tip of the line sits.
+    const TIP = 0.7;
+
+    document.querySelectorAll(".timeline-track").forEach((track) => {
+        const section = track.closest(".section");
+        if (!section) return;
+
+        const dates = [...track.querySelectorAll(".timeline-date")];
+        let ticking = false;
+
+        const update = () => {
+            ticking = false;
+            const box = track.getBoundingClientRect();
+            // At the very bottom there is no more scrolling to do, so finish the line.
+            const atEnd = section.scrollTop + section.clientHeight >= section.scrollHeight - 2;
+            const tip = atEnd ? box.bottom : window.innerHeight * TIP;
+            const progress = Math.min(Math.max((tip - box.top) / box.height, 0), 1);
+
+            track.style.setProperty("--timeline-progress", progress);
+            dates.forEach((date) => {
+                date.classList.toggle("is-pending", date.getBoundingClientRect().top > tip);
+            });
+        };
+
+        const request = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        };
+
+        section.addEventListener("scroll", request, { passive: true });
+        window.addEventListener("resize", request);
+        // Covers fonts loading and anything else that changes the timeline's height.
+        new ResizeObserver(request).observe(track);
+    });
+};
+
 const handleInfo = () => {
     const button = document.getElementById("info-button");
     const main = document.querySelector(".main");
@@ -833,6 +876,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleSections();
     handleCollection();
     handleVideoPlayers();
+    handleTimelines();
     handleInfo();
 });
 

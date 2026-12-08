@@ -96,6 +96,13 @@
     line-height: 1.2;
 }
 
+.text-style-mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: var(--font-size-small);
+    line-height: 1.3;
+}
+
 .text-style-icon svg {
     height: 12px;
 }
