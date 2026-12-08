@@ -773,9 +773,9 @@ const handleInfo = () => {
         else button.removeAttribute("aria-label");
         // header.classList.toggle("info-open", open);
         if (open) {
-            info.style.visibility = "visible";
+            info.style.opacity = "1";
             header.classList.add("info-open");
-            // document.body.classList.add("info-open");
+            document.body.classList.add("info-open");
         }
 
         gsap.to(main, {
@@ -785,9 +785,9 @@ const handleInfo = () => {
             overwrite: true,
             onComplete: () => {
                 if (open) return;
-                info.style.visibility = "";
+                info.style.opacity = "0";
                 header.classList.remove("info-open");
-                // document.body.classList.remove("info-open");
+                document.body.classList.remove("info-open");
             }
         });
     });

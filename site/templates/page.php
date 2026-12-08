@@ -1,8 +1,5 @@
 <?php
 $sections = $page->children()->listed();
-
-// One card per section page, or one fallback card when there are none,
-// plus the "Collect & ReAssemble" card at the end.
 $sectionCount = max($sections->count(), 1) + 1;
 ?>
 <?php snippet('head') ?>
@@ -34,6 +31,6 @@ $sectionCount = max($sections->count(), 1) + 1;
 
     <?php snippet('collection-section', ['tab' => $sectionCount - 1]) ?>
 </main>
-<?php snippet('info') ?>
+<?php snippet('interactive') ?>
 <?php snippet('footer') ?>
 <?php snippet('foot') ?>

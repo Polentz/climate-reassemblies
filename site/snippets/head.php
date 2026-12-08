@@ -18,6 +18,7 @@ $description = $page->description()->or($site->description());
         'assets/css/font.css',
         'assets/css/variables.css',
         'assets/css/style.css',
+        'assets/css/interactive.css',
         '@auto',
     ]) ?>
     <noscript>Please turn on JS to navigate this website</noscript>
@@ -34,6 +35,7 @@ $description = $page->description()->or($site->description());
     <?= js([
         'assets/js/script.js',
         'assets/js/app.js',
+        'assets/js/interactive.js',
         '@auto',
     ], ['defer' => true]) ?>
 </head>

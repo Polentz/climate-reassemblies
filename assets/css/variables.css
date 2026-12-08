@@ -1,11 +1,11 @@
 :root {
     /* Starting value until script.js measures window.innerHeight. */
     --doc-height: 100vh;
-    --color-black: #000000;
+    --color-black: #1e1e1e;
     --color-white: #ffffff;
-    --color-accent: #ffffff;
+    --color-accent: #8a8a8a;
     --color-button: #ffffff;
-    --icon-color: #000000;
+    --icon-color: #1e1e1e;
 
     --color-scheme-background: #f4f4ee;
     --color-scheme-primary: #07006d;

@@ -1,4 +1,4 @@
-Title: Climate ReAssemblies
+Title: Re-Staging Climate Assemblies
 
 ----
 
@@ -12,14 +12,17 @@ Navlinks:
   label: Lexicon
   url: >
     https://climatereassemblieslexicon.sheffield.ac.uk/define
+- 
+  label: Media-Library
+  url: http://localhost:8080/
 
 ----
 
-Collectiontitle: Rehearsal Room
+Collectiontitle: Collect & Reassemble
 
 ----
 
-Collectionintro: <p>This is your collection area, where you can save and reassemble items from across the platform to create your own journey through the Climate ReAssemblies tools, resources, and experiences.</p><p>Whenever it appears, click the {icon} button to add items to your collection.<br>Return here anytime to review, explore, and reassemble.</p>
+Collectionintro: <p>This is your collection area, where you can save and reassemble items from across the platform to create your own journey through the Climate ReAssemblies tools, resources, and experiences.</p><p>Whenever it appears, click the {icon} button to add items to your collection.<br>Return here anytime to review, explore, and reassemble. Or enter the Rehearsal Room to Re-Stage the Assemblies</p>
 
 ----
 

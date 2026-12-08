@@ -74,17 +74,17 @@ body.is-loaded {
 }
 
 /* Out of the way, and not clickable, while the info is showing. */
-.header.info-open {
+/* .header.info-open {
     opacity: 0;
     visibility: hidden;
-}
+} */
 
 .header-nav {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem var(--space-m);
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     line-height: 1;
 }
 
@@ -119,9 +119,9 @@ h1 {
     transition: color .3s ease;
 }
 
-.info-open h1 {
+/* .info-open h1 {
     color: var(--color-white);
-}
+} */
 
 .glyph {
     display: inline-block;
@@ -136,13 +136,18 @@ h1 {
     left: 0;
 }
 
-.nav {
+.footer {
     position: fixed;
-    bottom: var(--space-m);
-    right: var(--space-xl);
+    bottom: 0;
+    right: 0;
     display: flex;
+    justify-content: center;
     gap: var(--space-m);
+    padding: 1rem calc(var(--tab-width) + var(--space-xl)) 2rem calc(var(--tab-width) * 2 + var(--space-xl));
     z-index: 1000;
+    background: white;
+    border-top: solid 1px black;
+    width: 100%;
 }
 
 .nav-button {
@@ -450,9 +455,11 @@ main {
 }
 
 .section:not(.current):hover .section-nav-tab {
-    background: var(--color-accent);
-    color: var(--color-black);
-    opacity: .35;
+    color: var(--color-accent);
+}
+
+.section.current .section-nav-tab {
+    border-right: dashed 1px var(--color-black);
 }
 
 /* Starting position before script.js takes over: each card sits one tab further left
@@ -478,7 +485,7 @@ main {
     align-items: flex-end;
     justify-content: flex-start;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: var(--font-size-large);
+    font-size: 1.5rem;
     line-height: 1;
     letter-spacing: var(--letter-spacing);
     writing-mode: vertical-rl;
@@ -489,7 +496,8 @@ main {
     cursor: alias;
     transition:
         transform 0.3s ease,
-        opacity 0.3s ease;
+        opacity 0.3s ease,
+        color 0.3s ease;
 }
 
 .section.current .section-nav-tab {
@@ -502,7 +510,7 @@ main {
 }
 
 .section-layout-wrapper {
-    padding: 4rem calc(var(--tab-width) + var(--space-xl));
+    padding: 4rem calc(var(--tab-width) + var(--space-xl)) 10rem;
 }
 
 .section-header {
@@ -518,7 +526,7 @@ main {
 .grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: var(--space-m);
 }
 
 .grid-item {
@@ -673,9 +681,11 @@ main {
     height: var(--doc-height);
     overflow-y: auto;
     overscroll-behavior: contain;
-    visibility: hidden;
-    background: var(--color-black);
-    color: var(--color-white);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    /* background: var(--color-white); */
+    color: var(--color-black);
 }
 
 .info-layout-wrapper {

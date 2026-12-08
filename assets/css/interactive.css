@@ -1,0 +1,31 @@
+.interactive {
+    height: var(--doc-height);
+    color: var(--color-black);
+}
+
+.interactive-bg {
+    --interactive-line: var(--color-black);
+    --interactive-bg: var(--color-white);
+    overflow: hidden;
+    background: var(--interactive-bg);
+    color: var(--interactive-line);
+}
+
+.interactive-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.interactive-svg path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Filled shapes hide whatever is drawn behind them, which is what makes the lines
+   read as a room. */
+.interactive-svg .interactive-fill {
+    fill: var(--interactive-bg);
+}
