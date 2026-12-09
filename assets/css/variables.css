@@ -1,5 +1,4 @@
 :root {
-    /* Starting value until script.js measures window.innerHeight. */
     --doc-height: 100vh;
     --color-black: #1e1e1e;
     --color-white: #ffffff;
@@ -11,7 +10,7 @@
     --color-scheme-primary: #07006d;
     --color-scheme-secondary: #dde3eb;
 
-    --letter-spacing: 0px;
+    --letter-spacing: 2px;
 
     /* Height of the top bar (title and page nav); the cards start below it. */
     --header-height: 6rem;
@@ -21,15 +20,25 @@
 
     /* Fluid type scale: each size grows smoothly with the window width,
        from its minimum on phones (~375px) to its maximum on desktops (~1440px). */
-    /* --font-size-display: clamp(3rem, 1.5rem + 7vw, 8rem);
+    --font-size-display: clamp(2rem, 1.5rem + 7vw, 6rem);
     --font-size-large: clamp(1.5rem, 1.25rem + 1vw, 2rem);
     --font-size-body: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-    --font-size-small: clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem); */
-    --font-size-display: 6rem;
+    --font-size-small: clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem);
+    --font-size-nav: clamp(1.25rem, 1rem + 0.5vw, 1.5rem);
+
+    /* rem options */
+    /* --font-size-display: 6rem;
     --font-size-large: 1.5rem;
     --font-size-body: 1rem;
     --font-size-small: 0.75rem;
-    --font-size-nav: 1.25rem;
+    --font-size-nav: 1.25rem; */
+
+    /* px options */
+    /* --font-size-display: 128px;
+    --font-size-large: 32px;
+    --font-size-body: 20px;
+    --font-size-small: 16px;
+    --font-size-nav: 20px; */
 
     /* Fluid spacing scale for padding, margins and gaps. Same idea as the type scale:
        the max is the original desktop value, the min is roughly half of it on phones. */
@@ -37,9 +46,8 @@
     /* 2rem */
     --space-l: clamp(1.5rem, 0.9rem + 2.5vw, 3rem);
     /* 3rem */
-    /* --space-xl: clamp(2rem, 1.2rem + 3.4vw, 4rem); */
+    --space-xl: clamp(2rem, 1.2rem + 3.4vw, 4rem);
     /* 4rem */
-    --space-xl: 5rem;
     --space-2xl: clamp(3rem, 1.8rem + 5vw, 6rem);
     /* 6rem */
     --space-3xl: clamp(2rem, 9vw, 8rem);
@@ -64,7 +72,8 @@
 }
 
 .text-style-p {
-    font-family: "Inter", sans-serif;
+    /* font-family: "Inter", sans-serif; */
+    font-family: "Apercu Medium", Helvetica, Arial, sans-serif;
     font-weight: 400;
     font-style: normal;
     font-size: var(--font-size-body);
@@ -74,12 +83,12 @@
 .text-style-quote {
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-display);
-    line-height: 1.2;
+    line-height: 1;
     text-align: center;
 }
 
 .text-style-quote p {
-    padding-top: 1rem;
+    margin-top: var(--space-m);
     text-align: center;
 }
 
@@ -90,7 +99,7 @@
     font-size: var(--font-size-small);
     line-height: 1.4;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: var(--letter-spacing);
 }
 
 .text-style-caption {

@@ -4,8 +4,8 @@
     <?php endif ?>
     <?= retag($block->lead()->value(), 'h3', 'text-style-h3') ?>
     <?php if ($block->body()->isNotEmpty()): ?>
-        <?= retag($block->body()->value(), 'p', 'text-style-p') ?>
+            <?= retag($block->body()->value(), 'p', 'text-style-p') ?>
     <?php endif ?>
     <?php if (isCollectable($block))
         snippet('collect-button') ?>
-    </div>
+        </div>

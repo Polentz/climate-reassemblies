@@ -32,15 +32,6 @@ body.info-open .info-icon path {
     stroke: var(--color-white);
 }
 
-/* .section {
-    height: var(--doc-height);
-    top: 0;
-}
-
-.section-nav-tab {
-    height: var(--doc-height);
-} */
-
 .section {
     box-shadow: none;
     border-top-left-radius: 0;

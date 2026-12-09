@@ -22,6 +22,7 @@ body {
     font-family: "Inter", sans-serif;
     font-weight: 400;
     font-style: normal;
+    color: var(--color-black);
     /* background: var(--color-black); */
 }
 
@@ -57,6 +58,18 @@ body.is-loaded {
     will-change: transform;
 } */
 
+a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+}
+
+a:hover,
+a:focus-visible {
+    text-decoration: none;
+}
+
 .header {
     position: fixed;
     top: 0;
@@ -87,12 +100,14 @@ body.is-loaded {
 }
 
 .header-link {
-    text-underline-offset: .25em;
+    letter-spacing: var(--letter-spacing);
+    text-decoration: none;
 }
 
 .header-link:hover,
 .header-link[aria-current="page"] {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
 }
 
 h1 {
@@ -130,8 +145,8 @@ h1 {
     gap: var(--space-m);
     padding: 1rem calc(var(--tab-width) + var(--space-xl)) 2rem calc(var(--tab-width) * 2 + var(--space-xl));
     z-index: 1000;
-    background: white;
-    border-top: solid 1px black;
+    background: var(--color-white);
+    border-top: solid 1px var(--color-black);
     width: 100%;
 }
 
@@ -567,8 +582,8 @@ main {
 
 .flex-column-item:has(> .text-style-quote) {
     padding: var(--space-l) 0;
-    border-top: solid 1px var(--color-black);
-    border-bottom: solid 1px var(--color-black);
+    /* border-top: solid 1px var(--color-black);
+    border-bottom: solid 1px var(--color-black); */
 }
 
 .flex-column-item:first-child:has(> .text-style-quote) {
@@ -658,7 +673,6 @@ main {
     margin-top: auto;
 }
 
-/* The milestone circle, pulled out of the date's column onto the line. */
 .timeline-date::after {
     content: "";
     position: absolute;
@@ -688,11 +702,6 @@ main {
 .timeline ol:not(.timeline-list) {
     list-style: decimal;
     padding-left: var(--space-m);
-}
-
-.timeline a {
-    text-decoration: underline;
-    text-underline-offset: .15em;
 }
 
 .timeline-footer {
@@ -747,12 +756,12 @@ main {
     }
 }
 
-/* The spine and its branches, built by handleFlow() in script.js. */
+/* The drawn lines, built by handleFlow() in script.js. */
 .section-content.has-flow {
     position: relative;
 }
 
-/* Wider gaps between blocks, so the spine has room to show between texts. */
+/* Wider gaps between blocks. */
 .section-content.has-flow,
 .has-flow .flex-column {
     gap: var(--space-block);
@@ -781,10 +790,6 @@ main {
     transition: stroke-dashoffset .3s ease-out;
 }
 
-.flow circle {
-    fill: var(--color-black);
-}
-
 .has-flow .timeline-line {
     visibility: hidden;
 }
@@ -807,7 +812,7 @@ main {
     border-color: var(--color-black);
 }
 
-/* Blocks fade up as the head of the spine reaches them (see handleFlow). An animation
+/* Blocks fade up as the drawing reaches them (see handleFlow). An animation
    rather than a transition, so it leaves each element's own hover transitions alone. */
 .has-flow .reveal:not(.is-visible) {
     opacity: 0;
@@ -971,18 +976,6 @@ main {
     display: flex;
     flex-direction: column;
     gap: var(--space-m);
-}
-
-.info a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: solid 1px transparent;
-    transition: border-color .3s ease;
-}
-
-.info a:hover,
-.info a:focus-visible {
-    border-bottom-color: var(--color-white);
 }
 
 .info-partner {

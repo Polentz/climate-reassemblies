@@ -753,22 +753,18 @@ const handleVideoPlayers = (scope = document) => {
     });
 };
 
-// A spine down the middle of the page that draws itself as the card scrolls. Rules and
-// card borders branch out from it as it reaches them, and it breaks around any text
-// that sits across the middle. On narrow screens it runs down the left.
+// Lines that draw themselves as the card scrolls: the rules around quotes and the
+// timeline, the timeline's own line and the card borders.
 const handleFlow = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const narrow = window.matchMedia("(max-width: 900px)");
 
-    const TIP = 0.7;    // how far down the window the head of the spine sits
+    const TIP = 0.7;    // how far down the window the drawing happens
     const BRANCH = 240; // scroll distance it takes a rule to grow out
-    const CLEAR = 16;   // breathing room where the spine stops short of text
-    const MARGIN = 16;  // on narrow screens, distance between the content and the spine
-    const RISE = 32;    // how far above the content the spine starts
     const STAGGER = 0.1; // seconds between elements that fade in together
 
-    // What fades in as the head reaches it. Cards keep their box, which the line
-    // draws, and fade in what is inside.
+    // What fades in as the drawing reaches it. Cards keep their box, whose border
+    // is drawn, and fade in what is inside.
     const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
         + ".timeline > .text-style-h2, .timeline-row, .timeline-footer";
 
@@ -810,21 +806,6 @@ const handleFlow = () => {
             return { x, y, width: element.offsetWidth, height: element.offsetHeight };
         };
 
-        // Whether any of an element's text lies across the vertical line at x.
-        const textCrosses = (element, x) => {
-            const offset = place(element).x - element.getBoundingClientRect().left;
-            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-            const range = document.createRange();
-            while (walker.nextNode()) {
-                if (!walker.currentNode.textContent.trim()) continue;
-                range.selectNodeContents(walker.currentNode);
-                const crosses = [...range.getClientRects()]
-                    .some((r) => r.left + offset < x + CLEAR && r.right + offset > x - CLEAR);
-                if (crosses) return true;
-            }
-            return false;
-        };
-
         // Adds one line through the points, drawn while the head goes from `from` to `to`.
         const stroke = (points, from, to) => {
             const length = points.slice(1).reduce((sum, [x, y], i) =>
@@ -851,32 +832,18 @@ const handleFlow = () => {
             strokes = [];
             end = height;
 
-            const spine = narrow.matches ? -MARGIN + 0.5 : Math.round(width / 2) + 0.5;
-            const gaps = [];   // stretches the spine skips
-            const detours = []; // stretches where it runs at another x
-
-            // A horizontal rule growing out from x towards both ends of a block.
-            const rule = (x, box, y) => {
-                [box.x, box.x + box.width].forEach((to) => {
-                    // On narrow screens the spine is left of the block, so one branch does it.
-                    if (narrow.matches && to === box.x) return;
-                    stroke([[x, y], [to, y]], y, y + BRANCH);
-                });
+            // A horizontal rule growing from the middle of a block towards both ends.
+            // On narrow screens it grows from the left.
+            const rule = (box, y) => {
+                const start = narrow.matches ? box.x : box.x + box.width / 2;
+                [box.x, box.x + box.width].forEach((to) => stroke([[start, y], [to, y]], y, y + BRANCH));
             };
 
-            content.querySelectorAll(".flex-column-item, .timeline-footer").forEach((element) => {
+            content.querySelectorAll(".flex-column-item").forEach((element) => {
+                if (!element.querySelector(":scope > .text-style-quote")) return;
                 const box = place(element);
-                if (!box.height) return;
-
-                if (element.querySelector(":scope > .text-style-quote")) {
-                    const top = box.y + 0.5;
-                    const bottom = box.y + box.height - 0.5;
-                    rule(spine, box, top);
-                    rule(spine, box, bottom);
-                    if (!narrow.matches) gaps.push([top, bottom]);
-                } else if (textCrosses(element, spine)) {
-                    gaps.push([box.y - CLEAR, box.y + box.height + CLEAR]);
-                }
+                rule(box, box.y + 0.5);
+                rule(box, box.y + box.height - 0.5);
             });
 
             content.querySelectorAll(".timeline-track").forEach((element) => {
@@ -886,46 +853,28 @@ const handleFlow = () => {
                 const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
                 const x = Math.round(box.x + line) + 0.5;
 
-                rule(spine, box, top);
-                rule(spine, box, bottom);
-
-                // On narrow screens the timeline's line is just inside the block.
-                if (x !== spine) {
-                    gaps.push([top, bottom]);
-                    detours.push([x, top, bottom]);
-                }
+                rule(box, top);
+                rule(box, bottom);
+                stroke([[x, top], [x, bottom]], top, bottom);
             });
 
-            // Card borders: from the point of the top edge nearest the spine, round both
-            // ways, finishing together as the head passes the bottom of the card.
+            // Card borders: from the middle of the top edge, round both ways, finishing together as the drawing passes the bottom of the card.
             cards = [...content.querySelectorAll(".grid-item")].map((element) => {
                 const box = place(element);
                 const left = box.x + 0.5;
                 const right = box.x + box.width - 0.5;
                 const top = box.y + 0.5;
                 const bottom = box.y + box.height - 0.5;
-                const start = clamp(spine, left, right);
+                const start = (left + right) / 2;
                 const to = top + Math.max(box.height, BRANCH);
 
                 const parts = [
                     stroke([[start, top], [left, top], [left, bottom], [start, bottom]], top, to),
                     stroke([[start, top], [right, top], [right, bottom], [start, bottom]], top, to),
                 ];
-                if (Math.abs(start - spine) > 1) parts.push(stroke([[spine, top], [start, top]], top, to));
 
                 return { element, parts: parts.filter(Boolean) };
             });
-
-            // The spine itself: everything from the top down, minus the gaps.
-            let y = -RISE;
-            gaps.sort((a, b) => a[0] - b[0]).forEach(([from, to]) => {
-                if (from > y) stroke([[spine, y], [spine, from]], y, from);
-                y = Math.max(y, to);
-            });
-            if (height > y) stroke([[spine, y], [spine, height]], y, height);
-            detours.forEach(([x, from, to]) => stroke([[x, from], [x, to]], from, to));
-
-            svg.append(svgElement("circle", { cx: spine, cy: -RISE, r: 6 }));
 
             dates = [...content.querySelectorAll(".timeline-date")]
                 .map((element) => ({ element, y: place(element).y }));

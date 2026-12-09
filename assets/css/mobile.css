@@ -30,8 +30,7 @@
     }
 
     .section-layout-wrapper {
-        /* Room for the line drawn down the left of the content. */
-        padding-left: calc(var(--tab-width) + 1.75rem);
+        padding-left: calc(var(--tab-width) + var(--space-m));
         padding-right: var(--space-m);
     }
 }

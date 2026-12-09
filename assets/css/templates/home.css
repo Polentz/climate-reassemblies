@@ -60,12 +60,14 @@ body {
     background-color: var(--color-white);
     padding: 2rem var(--space-xl);
     z-index: 1000;
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease;
 }
 
 .footer {
     height: var(--header-height);
     align-items: center;
     padding: 2rem var(--space-xl);
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease;
 }
 
 body.info-open .header {

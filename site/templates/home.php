@@ -12,18 +12,8 @@ $sectionCount = max($sections->count(), 1) + 1;
         </div>
         <div class="section-layout-wrapper">
             <div class="section-content" data-flow>
-                <?php foreach (groupBlocks($page->blocks()->toBlocks()) as $group): ?>
-                    <?php if ($group['wrapper']): ?>
-                        <div class="<?= $group['wrapper'] ?>">
-                            <?php foreach ($group['blocks'] as $block): ?>
-                                <?= $block ?>
-                            <?php endforeach ?>
-                        </div>
-                    <?php else: ?>
-                        <?php foreach ($group['blocks'] as $block): ?>
-                            <?= $block ?>
-                        <?php endforeach ?>
-                    <?php endif ?>
+                <?php foreach ($page->blocks()->toBlocks() as $block): ?>
+                    <?= $block ?>
                 <?php endforeach ?>
             </div>
         </div>
