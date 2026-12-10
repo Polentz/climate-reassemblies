@@ -29,3 +29,89 @@
 .interactive-svg .interactive-fill {
     fill: var(--interactive-bg);
 }
+
+/* ------------------------------------------------------------------
+   Rehearsal Room (site/snippets/rehearsal-room.php)
+   Never scrolls: the stage fills the card, with the drawing behind, the
+   collection over it (scrolling by itself) and the intro box on top, in the middle.
+   script.js grows the card to the full window when it is open.
+------------------------------------------------------------------ */
+
+.rehearsal-room {
+    overflow: hidden;
+}
+
+/* Its tab is the way out, so it stays visible (and clickable) while open. */
+.rehearsal-room.current .section-nav-tab {
+    opacity: 1;
+    cursor: alias;
+}
+
+/* The tab stays above the stage. */
+.rehearsal-room .section-nav-wrapper {
+    z-index: 2;
+}
+
+.rehearsal-room-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    /* One cell, the room's full size, so a long collection scrolls inside it. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.rehearsal-room-drawing {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* In the middle of the room, over the drawing and the collection. */
+.rehearsal-room-stage .box-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    color: var(--color-black);
+}
+
+/* The collection fills the room, over the drawing, and scrolls by itself. */
+#collection.rehearsal-room-collection {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.rehearsal-room-collection::-webkit-scrollbar {
+    display: none;
+}
+
+.rehearsal-room-collection #collection-container {
+    min-height: 100%;
+    /* Inside the room's edges, the cards keep clear of the tab and the header. */
+    padding: calc(var(--header-height) + var(--space-xl)) var(--space-xl) var(--space-xl) calc(var(--tab-width) + var(--space-xl));
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    align-content: start;
+    gap: var(--space-m);
+}
+
+.rehearsal-room-collection .collection-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .rehearsal-room-stage .box-item {
+        max-width: none;
+    }
+}

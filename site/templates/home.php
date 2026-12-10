@@ -20,13 +20,12 @@ $sectionCount = 3;
         </div>
     </section>
 
-    <?php snippet('collection-section', ['tab' => $sectionCount - 1]) ?>
-    <section id="info-section" class="section" style="--tab: 3">
+    <section id="info-section" class="section" style="--tab: 1">
         <div class="section-nav-wrapper">
-            <h2 class="section-nav-tab" role="tab" tabindex="0">Info</h2>
+            <h2 class="section-nav-tab" role="tab" tabindex="0">Film and Podcast</h2>
         </div>
     </section>
+    <?php snippet('rehearsal-room', ['tab' => $sectionCount - 1]) ?>
 </main>
-<?php snippet('interactive') ?>
 <?php snippet('footer') ?>
 <?php snippet('foot') ?>

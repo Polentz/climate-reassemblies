@@ -1,4 +1,4 @@
-// Brings the line drawing in snippets/interactive.php to life.
+// Brings the line drawing in snippets/interactive.php (the Rehearsal Room) to life.
 // Every path is sampled into points. Each point is pushed by the pointer's movement
 // and by clicks, and a spring pulls it back to where it was drawn.
 const NARROW = "(max-width: 700px)";
@@ -193,8 +193,13 @@ const handleInteractiveBackground = () => {
         if (frame === null) frame = requestAnimationFrame(step);
     };
 
+    // Inside a tab, the lines only react while that tab is the open one.
+    const room = svgs[0].closest(".section");
+    const awake = () => !room || room.classList.contains("current");
+
     let last = null;
     window.addEventListener("pointermove", (e) => {
+        if (!awake()) { last = null; target = null; return; }
         if (last) {
             // Several moves can land between two frames, so their movement adds up.
             raw.x += e.clientX - last.x;
@@ -209,6 +214,7 @@ const handleInteractiveBackground = () => {
 
     // A click sends a shock outward from the pointer.
     window.addEventListener("pointerdown", (e) => {
+        if (!awake()) return;
         lines.forEach((line) => {
             const at = localTo(line.path, e.clientX, e.clientY);
             if (!at) return;
@@ -226,4 +232,4 @@ const handleInteractiveBackground = () => {
     }, { passive: true });
 };
 
-// document.addEventListener("DOMContentLoaded", handleInteractiveBackground);
+document.addEventListener("DOMContentLoaded", handleInteractiveBackground);

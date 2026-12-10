@@ -116,12 +116,57 @@ const handleSections = () => {
     window.addEventListener("load", recheckScrolled);
     window.addEventListener("resize", recheckScrolled);
 
+    // A card marked data-expand (the Rehearsal Room, the last tab) doesn't join the deck:
+    // clicked, it stays where it is, at the left edge, and grows over the other cards
+    // to fill the window. Its tab, still at the left edge, shrinks it back to its place
+    // and returns to the card that was open before.
+    let returnTo = null;
+    const toggleExpanded = (card) => {
+        const tab = card.querySelector(".section-nav-tab");
+        const duration = reduced ? 0 : 0.8;
+
+        if (!card.classList.contains("current")) {
+            returnTo = sections.find((s) => s.classList.contains("current")) || sections[0];
+            sections.forEach((s) => s.classList.toggle("current", s === card));
+            tab.setAttribute("aria-expanded", "true");
+            document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: card } }));
+            gsap.set(card, { zIndex: sections.length + 1 });
+            gsap.to(card, { width: "100%", x: 0, duration, ease: "power3.inOut", overwrite: true });
+            return;
+        }
+
+        const back = returnTo || sections.find((s) => s !== card);
+        // Measure the width the stylesheet gives the card in the deck, to shrink back to it.
+        const open = card.offsetWidth;
+        gsap.set(card, { clearProps: "width" });
+        const closed = card.offsetWidth;
+        gsap.set(card, { width: open });
+
+        tab.setAttribute("aria-expanded", "false");
+        gsap.to(card, {
+            width: closed,
+            x: slotX(slotOf(card, back)),
+            duration,
+            ease: "power3.inOut",
+            overwrite: true,
+            onComplete: () => {
+                gsap.set(card, { clearProps: "width" });
+                sections.forEach((s) => s.classList.toggle("current", s === back));
+                document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: back } }));
+                layout(back, false);
+            },
+        });
+    };
+
     measure();
     layout(sections.find((s) => s.classList.contains("current")) || sections[0], false);
 
     document.querySelector(".main").addEventListener("click", (e) => {
         const wrapper = e.target.closest(".section-nav-wrapper");
-        if (wrapper) activate(wrapper.closest(".section"));
+        if (!wrapper) return;
+        const section = wrapper.closest(".section");
+        if (section.hasAttribute("data-expand")) toggleExpanded(section);
+        else activate(section);
     });
 
     // Re-measure in case the tab width changed (e.g. root font size).
@@ -989,6 +1034,23 @@ const handleInfo = () => {
     });
 };
 
+// The Rehearsal Room's intro box: "Start" fades it out, uncovering the room.
+const handleIntroBox = () => {
+    document.querySelectorAll(".rehearsal-room .box-item").forEach((box) => {
+        const start = box.querySelector("[data-action='start']");
+        if (!start) return;
+        start.addEventListener("click", () => {
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            gsap.to(box, {
+                opacity: 0,
+                duration: reduced ? 0 : 0.4,
+                ease: "power2.out",
+                onComplete: () => { box.hidden = true; },
+            });
+        });
+    });
+};
+
 const backgroundParallax = () => {
     // Respect users who prefer reduced motion — skip the effect entirely.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1153,6 +1215,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleMediaGalleries();
     handleFlow();
     handleInfo();
+    handleIntroBox();
 });
 
 window.addEventListener("resize", () => {

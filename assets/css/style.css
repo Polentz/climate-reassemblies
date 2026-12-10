@@ -200,7 +200,7 @@ h1 {
         filter .3s ease;
 }
 
-.nav .nav-button {
+.nav-button {
     height: 3rem;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: 2rem;
@@ -1114,9 +1114,9 @@ main {
     gap: var(--space-m);
 }
 
-.box-item-buttons {
+.box-item-button {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     margin-top: var(--space-m);
 }
 

@@ -1,6 +1,7 @@
 <?php
 /**
- * The interactive line drawing, used as the background of the info panel.
+ * The Rehearsal Room's first screen (see snippets/rehearsal-room.php): the interactive
+ * line drawing, which fills the room, and the intro box.
  * assets/js/interactive.js turns every <path> below into points that the pointer
  * pushes around and that spring back.
  *
@@ -20,32 +21,7 @@
  * to absolute M/L/H/V/Z for straight shapes.
  */
 ?>
-<section id="info" class="info interactive-bg" aria-hidden="true">
-    <div class="box-item">
-        <div class="box-item-text">
-            <p class="text-style-p">
-                Here we explain how the interactive platform works: navigate through pages, learn from the climate
-                assemblies, collect material, bring it with you.</p>
-            <p class="text-style-p">
-                This is your Rehearsal Room, where you can save and reassemble items from across the platform to create
-                your own journey through the Climate ReAssemblies stories, tools, and resources.
-                Whenever it appears, click the * button to add items to your collection.
-                Return here anytime to review, explore, and re-stage.
-            </p>
-        </div>
-        <div class="box-item-buttons">
-            <button class="button nav-button" type="button" data-action="start"
-                aria-label="Start exploring the platform">
-                Start
-            </button>
-            <button class="button nav-button" type="button" data-action="remove" aria-label="Remove from collection">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
-                    <path
-                        d="M20.9,18.2c1.7,1.7,1.1,2.7.6,3.2-.3.3-.7.5-1.2.5-.6,0-1.3-.4-2.1-1.1-.5-.5-5.2-6.2-7.2-8.8h0c-2.1,2.6-6.7,8.3-7.2,8.8-.7.7-1.4,1.1-2.1,1.1s-.8-.2-1.2-.5C0,21-.1,20.3.1,19.6c.2-.4.5-.9,1-1.4.5-.5,6.2-5.2,8.8-7.2h0C7.3,8.9,1.6,4.3,1.1,3.7c-.5-.5-.8-.9-1-1.4C-.1,1.7,0,1,.5.5,1.3-.3,2.5-.1,3.7,1.1c.5.5,5.2,6.2,7.2,8.8h0c2.1-2.6,6.7-8.3,7.2-8.8,1.2-1.2,2.4-1.4,3.2-.6s1.1,1.6-.6,3.2c-.5.5-6.2,5.2-8.8,7.2h0c2.6,2,8.3,6.7,8.8,7.2Z" />
-                </svg>
-            </button>
-        </div>
-    </div>
+<div class="rehearsal-room-drawing interactive-bg" aria-hidden="true">
     <svg class="interactive-svg" xmlns="http://www.w3.org/2000/svg">
         <g fill="none" stroke="currentColor">
 
@@ -80,4 +56,23 @@
 
         </g>
     </svg>
-</section>
+</div>
+
+<div class="box-item">
+    <div class="box-item-text">
+        <p class="text-style-p">
+            Here we explain how the interactive platform works: navigate through pages, learn from the climate
+            assemblies, collect material, bring it with you.</p>
+        <p class="text-style-p">
+            This is your Rehearsal Room, where you can save and reassemble items from across the platform to create
+            your own journey through the Climate ReAssemblies stories, tools, and resources.
+            Whenever it appears, click the * button to add items to your collection.
+            Return here anytime to review, explore, and re-stage.
+        </p>
+    </div>
+    <div class="box-item-button">
+        <button class="button nav-button" type="button" data-action="start" aria-label="Start exploring the platform">
+            Start
+        </button>
+    </div>
+</div>

@@ -9,7 +9,7 @@
     </nav> -->
 </header>
 <nav class="nav" aria-label="Main navigation">
-    <?php foreach ($site->children()->listed()->not($site->page()) as $item): ?>
+    <?php foreach ($site->children()->listed() as $item): ?>
         <a class="button nav-button text-style-label" href="<?= $item->url() ?>" <?= $item->isOpen() ? 'aria-current="page"' : '' ?> data-page-link>
             <?= $item->title()->esc() ?>
         </a>

@@ -18,7 +18,7 @@ Navlinks:
 
 ----
 
-Collectiontitle: Outupts
+Collectiontitle: Collect & ReAssemble
 
 ----
 
