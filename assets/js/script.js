@@ -88,18 +88,18 @@ const handleSections = () => {
                 0.15);
     };
 
-    // Each card is its own scroll container. Once a card's header has scrolled past
-    // its top edge, the card wears `.scrolled` and the CSS fades its tab back in.
-    sections.forEach((section) => {
-        const header = section.querySelector(".section-header");
-        if (!header) return;
-
+    // Each card is its own scroll container. Once it has scrolled SCROLLED_AFTER
+    // pixels, the card wears `.scrolled` and the CSS fades its tab back in.
+    // A card that can't scroll that far (short or empty) counts as scrolled right
+    // away, so its tab never stays hidden.
+    const SCROLLED_AFTER = 300;
+    const scrollUpdates = sections.map((section) => {
         let ticking = false;
         const update = () => {
             ticking = false;
-            // offsetTop is measured against .section itself, which is the offset parent.
-            const headerBottom = header.offsetTop + header.offsetHeight - 150;
-            section.classList.toggle("scrolled", section.scrollTop >= headerBottom);
+            const maxScroll = section.scrollHeight - section.clientHeight;
+            const threshold = Math.min(SCROLLED_AFTER, maxScroll);
+            section.classList.toggle("scrolled", section.scrollTop >= threshold);
         };
 
         section.addEventListener("scroll", () => {
@@ -109,7 +109,12 @@ const handleSections = () => {
         }, { passive: true });
 
         update();
+        return update;
     });
+    // Images arriving or a resize can change how far a card can scroll.
+    const recheckScrolled = () => scrollUpdates.forEach((update) => update());
+    window.addEventListener("load", recheckScrolled);
+    window.addEventListener("resize", recheckScrolled);
 
     measure();
     layout(sections.find((s) => s.classList.contains("current")) || sections[0], false);
