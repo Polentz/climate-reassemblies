@@ -9,11 +9,9 @@ body {
     font-weight: 400;
     font-style: normal;
     color: var(--color-black);
-    /* background: var(--color-black); */
+    background: var(--color-black);
 }
 
-/* The page stays hidden until script.js has laid it out and the fonts are in,
-   then fades in all at once (see revealPage). */
 body {
     opacity: 0;
     transition: opacity .8s ease;
@@ -41,18 +39,35 @@ a:focus-visible {
     text-decoration: none;
 }
 
+em {
+    font-style: italic;
+}
+
+strong {
+    font-weight: 700;
+}
+
 .header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    /* position: fixed;
+    top: 2rem;
+    left: var(--space-xl);
     height: var(--header-height);
     display: flex;
     justify-content: space-between;
     gap: var(--space-m);
     padding: 2rem calc(var(--tab-width) + var(--space-xl)) 2rem calc(var(--tab-width)*2 + var(--space-xl));
-    z-index: 9;
-    transition: opacity .3s ease, visibility .3s;
+    z-index: 10;
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease; */
+
+    position: fixed;
+    top: 1rem;
+    right: .5rem;
+    padding: 1rem 2rem;
+    z-index: 1000;
+    opacity: 1;
+    background: var(--color-white);
+    border-radius: 60px;
+    transition: background .3s ease, opacity .3s ease;
 }
 
 /* Out of the way, and not clickable, while the info is showing. */
@@ -61,16 +76,35 @@ a:focus-visible {
     visibility: hidden;
 } */
 
+.nav {
+    /* position: fixed;
+    top: 5rem;
+    right: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    align-items: end;
+    justify-content: flex-end;
+    z-index: 10; */
+
+    position: fixed;
+    bottom: 2rem;
+    right: 4rem;
+    display: flex;
+    gap: 2rem;
+    z-index: 10;
+}
+
 .header-nav {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem var(--space-m);
-    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    /* font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-nav);
-    line-height: 1;
+    line-height: 1; */
 }
 
-.header-link {
+/* .header-link {
     letter-spacing: var(--letter-spacing);
     text-decoration: none;
 }
@@ -79,7 +113,7 @@ a:focus-visible {
 .header-link[aria-current="page"] {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-}
+} */
 
 h1 {
     position: relative;
@@ -119,20 +153,22 @@ h1 {
     background: var(--color-white);
     border-top: solid 1px var(--color-black);
     width: 100%;
+    display: none;
 }
 
 .nav-button {
     width: fit-content;
-    height: 3rem;
+    /* height: 3rem; */
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: var(--font-size-nav);
-    line-height: 1.2;
+    font-size: 1rem;
+    line-height: 1;
     letter-spacing: var(--letter-spacing);
+    text-decoration: none;
     background: var(--color-white);
-    padding: 0 var(--space-m);
+    padding: .5rem var(--space-m);
 }
 
 .nav-button a {
@@ -144,6 +180,27 @@ h1 {
     height: var(--font-size-nav);
     transition: transform .75s cubic-bezier(.22, 1, .36, 1);
 }
+
+
+.nav-button {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    --button-shift: 0rem;
+    padding: .5rem 1rem;
+    opacity: 1;
+    filter: none;
+    background: var(--color-white);
+    pointer-events: auto;
+    transition:
+        max-width .5s cubic-bezier(.22, 1, .36, 1),
+        padding .5s cubic-bezier(.22, 1, .36, 1),
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        opacity .3s ease,
+        filter .3s ease;
+}
+
 
 #info-button {
     display: flex;
@@ -403,15 +460,13 @@ main {
     /* background: var(--color-white); */
     will-change: transform;
     pointer-events: none;
-    z-index: 10;
+    z-index: 9;
 }
 
 .section {
     position: absolute;
-    top: var(--header-height);
-    height: calc(var(--doc-height) - var(--header-height));
-    /* Leave room for the tab of every card stacked behind this one.
-       --section-count is set on <main> from the number of section pages in the panel. */
+    top: 0;
+    height: var(--doc-height);
     width: calc(100% - (var(--section-count, 1) - 1) * var(--tab-width));
     right: 0;
     display: block;
@@ -422,9 +477,9 @@ main {
     overflow-y: auto;
     scrollbar-width: none;
     pointer-events: all;
-    transition:
-        background .3s ease,
-        color .3s ease;
+    transition: background .3s ease, color .3s ease;
+    z-index: calc(var(--section-count, 1) - var(--tab, 0));
+    transform: translateX(calc(var(--tab, 0) * var(--tab-width) * -1));
 }
 
 .section::-webkit-scrollbar {
@@ -435,17 +490,6 @@ main {
     color: var(--color-accent);
 }
 
-.section.current .section-nav-tab {
-    border-right: dashed 1px var(--color-black);
-}
-
-/* Starting position before script.js takes over: each card sits one tab further left
-   and further back than the one before it. --tab is set per section in PHP. */
-.section {
-    z-index: calc(var(--section-count, 1) - var(--tab, 0));
-    transform: translateX(calc(var(--tab, 0) * var(--tab-width) * -1));
-}
-
 .section-nav-wrapper {
     position: sticky;
     left: 0;
@@ -454,12 +498,12 @@ main {
 
 .section-nav-tab {
     width: var(--tab-width);
-    height: calc(var(--doc-height) - var(--header-height));
+    height: var(--doc-height);
     position: absolute;
     top: 0;
     left: 0;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: flex-start;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-nav);
@@ -469,7 +513,7 @@ main {
     text-orientation: mixed;
     background: var(--color-white);
     white-space: nowrap;
-    padding: 4rem 1rem;
+    padding: 2rem .5rem;
     cursor: alias;
     transition:
         transform 0.3s ease,
@@ -487,7 +531,7 @@ main {
 }
 
 .section-layout-wrapper {
-    padding: 4rem calc(var(--tab-width) + var(--space-xl)) 10rem;
+    padding: calc(var(--header-height) + var(--space-xl)) calc(var(--tab-width) + var(--space-xl));
 }
 
 .section-header {

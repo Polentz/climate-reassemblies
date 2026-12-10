@@ -2,7 +2,7 @@
     --doc-height: 100vh;
     --color-black: #1e1e1e;
     --color-white: #ffffff;
-    --color-accent: #8a8a8a;
+    --color-accent: #1e1e1e60;
     --color-button: #ffffff;
     --icon-color: #1e1e1e;
 
@@ -10,28 +10,23 @@
     --color-scheme-primary: #07006d;
     --color-scheme-secondary: #dde3eb;
 
-    --letter-spacing: 2px;
-
-    /* Height of the top bar (title and page nav); the cards start below it. */
     --header-height: 6rem;
-
-    /* Width of a section's vertical tab, and how far each stacked card is offset. */
-    --tab-width: 4rem;
+    --tab-width: 5rem;
 
     /* Fluid type scale: each size grows smoothly with the window width,
        from its minimum on phones (~375px) to its maximum on desktops (~1440px). */
-    --font-size-display: clamp(2rem, 1.5rem + 7vw, 6rem);
+    /* --font-size-display: clamp(2rem, 1.5rem + 7vw, 6rem);
     --font-size-large: clamp(1.5rem, 1.25rem + 1vw, 2rem);
     --font-size-body: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
     --font-size-small: clamp(0.8rem, 0.75rem + 0.2vw, 0.9rem);
-    --font-size-nav: clamp(1.25rem, 1rem + 0.5vw, 1.5rem);
+    --font-size-nav: clamp(1.25rem, 1rem + 0.5vw, 1.5rem); */
 
     /* rem options */
-    /* --font-size-display: 6rem;
-    --font-size-large: 1.5rem;
+    --font-size-display: 8rem;
+    --font-size-large: 2rem;
     --font-size-body: 1rem;
-    --font-size-small: 0.75rem;
-    --font-size-nav: 1.25rem; */
+    --font-size-small: 0.9rem;
+    --font-size-nav: 2rem;
 
     /* px options */
     /* --font-size-display: 128px;
@@ -40,6 +35,7 @@
     --font-size-small: 16px;
     --font-size-nav: 20px; */
 
+    --letter-spacing: 2px;
     /* Fluid spacing scale for padding, margins and gaps. Same idea as the type scale:
        the max is the original desktop value, the min is roughly half of it on phones. */
     --space-m: clamp(1rem, 0.6rem + 1.7vw, 2rem);
