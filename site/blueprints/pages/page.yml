@@ -17,6 +17,7 @@ columns:
           - quotation
           - grid
           - gallery
+          - media-gallery
           - timeline
   sidebar:
     width: 1/3

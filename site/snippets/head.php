@@ -19,7 +19,7 @@ $description = $page->description()->or($site->description());
         'assets/css/variables.css',
         'assets/css/style.css',
         'assets/css/interactive.css',
-        '@auto',
+        // '@auto',
         'assets/css/mobile.css',
     ]) ?>
     <noscript>Please turn on JS to navigate this website</noscript>

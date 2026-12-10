@@ -1,0 +1,28 @@
+Alt: 
+
+----
+
+Caption:
+
+6 Who’s not in the room? (from Workshop 1)
+© Climate ReAssemblies
+
+----
+
+Collectable: false
+
+----
+
+Category: Documentation
+
+----
+
+Sort: 6
+
+----
+
+Uuid: 4evmqfpef4ut2aft
+
+----
+
+Template: image

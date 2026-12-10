@@ -766,7 +766,8 @@ const handleFlow = () => {
     // What fades in as the drawing reaches it. Cards keep their box, whose border
     // is drawn, and fade in what is inside.
     const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
-        + ".timeline > .text-style-h2, .timeline-row, .timeline-footer";
+        + ".timeline > .text-style-h2, .timeline-row, .timeline-footer, "
+        + ".media-gallery > .text-style-h2, .media-gallery-item";
 
     const svgElement = (name, attributes = {}) => {
         const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -1015,6 +1016,127 @@ const backgroundParallax = () => {
     });
 };
 
+// Media galleries (site/snippets/blocks/media-gallery.php): the hover box is kept inside
+// the content column, and a click opens every item in a horizontally scrolling lightbox.
+const handleMediaGalleries = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.querySelectorAll("[data-media-gallery]").forEach((gallery) => {
+        const dialog = gallery.querySelector(".media-lightbox");
+        const track = dialog.querySelector(".media-lightbox-track");
+        const slides = [...track.children];
+        const count = dialog.querySelector(".media-lightbox-count");
+        let current = 0;
+        // While go() is scrolling, it already knows where it's heading.
+        let steering = false;
+        let steerTimer = 0;
+
+        // The box is centred under its thumbnail; near the edges of the column it is
+        // nudged inwards so it never pokes out of the card. Measured from the item,
+        // not the box, so the box's own transition can't skew the numbers.
+        gallery.querySelectorAll(".media-gallery-item").forEach((item) => {
+            const box = item.querySelector(".media-gallery-box");
+            if (!box) return;
+
+            item.addEventListener("pointerenter", () => {
+                const bounds = (gallery.closest(".section-content") || gallery).getBoundingClientRect();
+                const rect = item.getBoundingClientRect();
+                const left = rect.left + rect.width / 2 - box.offsetWidth / 2;
+                const right = left + box.offsetWidth;
+                const shift = Math.max(bounds.left - left, 0) + Math.min(bounds.right - right, 0);
+                item.style.setProperty("--box-shift", `${shift}px`);
+            });
+        });
+
+        // Which slide sits nearest the middle of the track.
+        const nearest = () => {
+            const middle = track.scrollLeft + track.clientWidth / 2;
+            let best = 0;
+            slides.forEach((slide, i) => {
+                const centre = slide.offsetLeft + slide.offsetWidth / 2;
+                const bestCentre = slides[best].offsetLeft + slides[best].offsetWidth / 2;
+                if (Math.abs(centre - middle) < Math.abs(bestCentre - middle)) best = i;
+            });
+            return best;
+        };
+
+        // Only the slide in view may keep playing.
+        const pauseOthers = () => {
+            slides.forEach((slide, i) => {
+                if (i !== current) slide.querySelector("video")?.pause();
+            });
+        };
+
+        const sync = () => {
+            if (steering) return;
+            current = nearest();
+            count.textContent = `${current + 1} / ${slides.length}`;
+            pauseOthers();
+        };
+
+        const go = (index, smooth = true) => {
+            current = Math.min(Math.max(index, 0), slides.length - 1);
+            const slide = slides[current];
+            steering = true;
+            clearTimeout(steerTimer);
+            // scrollend isn't everywhere yet, so a timer lets go as well.
+            steerTimer = setTimeout(() => { steering = false; }, 700);
+            track.scrollTo({
+                left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2,
+                behavior: smooth && !reduced.matches ? "smooth" : "instant",
+            });
+            count.textContent = `${current + 1} / ${slides.length}`;
+            pauseOthers();
+        };
+
+        gallery.querySelectorAll(".media-gallery-thumb").forEach((thumb) => {
+            thumb.addEventListener("click", () => {
+                dialog.showModal();
+                go(Number(thumb.dataset.index), false);
+            });
+        });
+
+        dialog.querySelector("[data-action='prev']").addEventListener("click", () => go(current - 1));
+        dialog.querySelector("[data-action='next']").addEventListener("click", () => go(current + 1));
+        dialog.querySelector("[data-action='close']").addEventListener("click", () => dialog.close());
+
+        // Escape is handled by the dialog itself; the arrows step through the slides,
+        // unless a video's seek bar has focus and wants them.
+        dialog.addEventListener("keydown", (event) => {
+            if (event.target.matches("input")) return;
+            if (event.key === "ArrowLeft") { event.preventDefault(); go(current - 1); }
+            if (event.key === "ArrowRight") { event.preventDefault(); go(current + 1); }
+        });
+
+        dialog.addEventListener("close", () => {
+            slides.forEach((slide) => slide.querySelector("video")?.pause());
+        });
+
+        // Scrolling by hand (trackpad, touch, scrollbar) moves the counter along.
+        let frame = 0;
+        track.addEventListener("scroll", () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(sync);
+        }, { passive: true });
+        track.addEventListener("scrollend", () => {
+            steering = false;
+            sync();
+        });
+
+        // A mouse wheel only scrolls vertically, so one turn of it steps one slide.
+        // Sideways trackpad swipes are left to the browser.
+        let wheelLocked = false;
+        track.addEventListener("wheel", (event) => {
+            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            event.preventDefault();
+            if (wheelLocked || Math.abs(event.deltaY) < 4) return;
+            wheelLocked = true;
+            go(current + Math.sign(event.deltaY));
+            setTimeout(() => { wheelLocked = false; }, 450);
+        }, { passive: false });
+    });
+};
+
 // Start as soon as the HTML is parsed, without waiting for images to download.
 document.addEventListener("DOMContentLoaded", () => {
     history.scrollRestoration = "manual";
@@ -1023,6 +1145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleSections();
     handleCollection();
     handleVideoPlayers();
+    handleMediaGalleries();
     handleFlow();
     handleInfo();
 });

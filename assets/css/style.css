@@ -1,17 +1,3 @@
-@keyframes gradient-animation {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    to {
-        background-position: 0% 50%;
-    }
-}
-
 html {
     font-size: 100%;
     overflow: hidden;
@@ -42,21 +28,6 @@ body.is-loaded {
         transition: none;
     }
 }
-
-/* body::before {
-    content: "";
-    position: fixed;
-    inset: -60px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background: linear-gradient(137deg, #f7ffab80, #ffabcf80, #abe6ff80, #b5ffab80);
-    background-size: 500% 120%;
-    animation: gradient-animation 2000s ease infinite;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0);
-    will-change: transform;
-} */
 
 a {
     color: inherit;
@@ -1093,4 +1064,255 @@ main {
     display: flex;
     justify-content: space-between;
     margin-top: var(--space-m);
+}
+
+/* ------------------------------------------------------------------
+   Media gallery (site/snippets/blocks/media-gallery.php)
+   Thumbnails with a vertical label beside them; a .box-item with the
+   title and text appears on hover; clicking opens the lightbox.
+   ------------------------------------------------------------------ */
+
+/* As many small thumbnails per row as fit the full width; the columns share out
+   the leftover space, so the rows always run edge to edge. */
+.media-gallery {
+    width: 100%;
+    align-self: stretch;
+}
+
+.media-gallery-grid {
+    --thumb-min: 12rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--thumb-min), 1fr));
+    gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.media-gallery-item {
+    --box-shift: 0px;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+/* The sequence number sits at the top left; a fixed width keeps every
+   thumbnail lined up, whether the number has one digit or two. */
+.media-gallery-number {
+    flex: none;
+    /* min-width: 1.5ch; */
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The hovered item rises above its neighbours, so its box can overlap them. */
+.media-gallery-item:hover,
+.media-gallery-item:focus-within {
+    z-index: 2;
+}
+
+.media-gallery-thumb {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        border-radius .3s ease,
+        box-shadow .3s ease;
+}
+
+.media-gallery-thumb img,
+.media-gallery-thumb video {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* aspect-ratio: 7 / 6;
+    object-fit: cover; */
+}
+
+.media-gallery-item:hover .media-gallery-thumb,
+.media-gallery-thumb:focus-visible {
+    transform: scale(1.1);
+}
+
+.media-gallery-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2rem;
+    height: 2rem;
+    padding: .5rem;
+    color: var(--color-white);
+    background: var(--color-black);
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+}
+
+/* Reuses the look of .box-item, but anchored to its thumbnail instead of the window. */
+.media-gallery-box.box-item {
+    position: absolute;
+    top: calc(100% - .5rem);
+    left: 50%;
+    width: 18rem;
+    max-width: min(24rem, 90vw);
+    transform: translate(calc(-50% + var(--box-shift)), .75rem);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity .3s ease,
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        visibility 0s .3s;
+}
+
+.media-gallery-box .box-item-text {
+    gap: .75rem;
+}
+
+.media-gallery-item:hover .media-gallery-box,
+.media-gallery-item:focus-within .media-gallery-box {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--box-shift)), 0);
+    transition:
+        opacity .3s ease,
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        visibility 0s;
+}
+
+/* Lightbox: a full-window <dialog>, so it sits above the transformed sections. */
+.media-lightbox {
+    width: 100vw;
+    height: var(--doc-height);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-black);
+    background: var(--color-white);
+}
+
+.media-lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    animation: media-lightbox-in .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.media-lightbox::backdrop {
+    background: transparent;
+}
+
+@keyframes media-lightbox-in {
+    from {
+        opacity: 0;
+        transform: scale(.98);
+    }
+}
+
+.media-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-m) var(--space-xl);
+}
+
+.media-lightbox-nav {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.media-lightbox-nav .close-button {
+    margin-left: var(--space-m);
+}
+
+.media-lightbox-track {
+    --slide-height: calc(var(--doc-height) - 12rem);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0 var(--space-xl) var(--space-m);
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-xl);
+    scrollbar-width: thin;
+}
+
+.media-lightbox-slide {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    scroll-snap-align: center;
+}
+
+.media-lightbox-slide>img {
+    display: block;
+    width: auto;
+    height: var(--slide-height);
+    max-width: 85vw;
+    object-fit: contain;
+}
+
+.media-lightbox-slide>.video-player {
+    width: min(85vw, calc(var(--slide-height) * 16 / 9));
+}
+
+.media-lightbox-slide video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: var(--slide-height);
+    object-fit: contain;
+    background: var(--color-black);
+}
+
+.media-lightbox-caption {
+    display: flex;
+    gap: .75rem;
+    align-items: baseline;
+    max-width: 85vw;
+}
+
+@media (max-width: 900px) {
+
+    /* No hover on touch screens: the title shows in the lightbox caption instead. */
+    .media-gallery-box.box-item {
+        display: none;
+    }
+
+    .media-lightbox-bar,
+    .media-lightbox-track {
+        padding-inline: var(--space-m);
+    }
+
+    .media-lightbox-track {
+        scroll-padding-inline: var(--space-m);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .media-gallery-thumb,
+    .media-gallery-box.box-item {
+        transition-duration: .01ms;
+    }
+
+    .media-lightbox[open] {
+        animation: none;
+    }
 }

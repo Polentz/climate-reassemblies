@@ -1,0 +1,67 @@
+name: Media gallery
+icon: images
+preview: fields
+wysiwyg: true
+fields:
+  title:
+    label: Title
+    type: writer
+    marks: false
+    nodes: false
+  items:
+    label: Images and videos
+    help: >
+      Each item is a thumbnail, numbered automatically in this order. The title and
+      text appear in a box on hover. Clicking a thumbnail opens all items in a scrolling lightbox.
+    type: structure
+    columns:
+      title:
+        width: 1/1
+    fields:
+      media:
+        label: Type
+        type: toggles
+        default: image
+        required: true
+        options:
+          image: Image
+          video: Video
+      image:
+        label: Image
+        type: files
+        query: page.images
+        multiple: false
+        uploads: image
+        when:
+          media: image
+      video:
+        label: Video
+        type: files
+        query: page.videos
+        multiple: false
+        uploads: video
+        width: 1/2
+        when:
+          media: video
+      poster:
+        label: Poster image
+        help: Used as the thumbnail, and shown before the video plays.
+        type: files
+        query: page.images
+        multiple: false
+        uploads: image
+        width: 1/2
+        when:
+          media: video
+      title:
+        label: Title
+        type: text
+      text:
+        label: Short text
+        type: writer
+        marks:
+          - bold
+          - italic
+          - underline
+          - link
+          - clear
