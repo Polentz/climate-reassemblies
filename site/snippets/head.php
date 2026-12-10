@@ -41,4 +41,4 @@ $description = $page->description()->or($site->description());
     ], ['defer' => true]) ?>
 </head>
 
-<body></body>
+<body>
