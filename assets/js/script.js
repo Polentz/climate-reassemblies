@@ -116,41 +116,56 @@ const handleSections = () => {
     window.addEventListener("load", recheckScrolled);
     window.addEventListener("resize", recheckScrolled);
 
-    // A card marked data-expand (the Rehearsal Room, the last tab) doesn't join the deck:
-    // clicked, it stays where it is, at the left edge, and grows over the other cards
-    // to fill the window. Its tab, still at the left edge, shrinks it back to its place
-    // and returns to the card that was open before.
+    // A card marked data-expand (the Rehearsal Room, the last tab) is the deck's "desktop":
+    // clicked, it stays at the back, where it is, and grows to fill the window while the
+    // other cards glide off to the right edge, like windows when the desktop is revealed
+    // on macOS. A sliver of each stays in view, stacked as the deck was; clicking one,
+    // or the room's own tab, brings the cards back and opens the card that was open before.
+    const SLIVER = 28; // px of the front card left in view
+    const STEP = 10;   // px each card further back peeks out beyond the one in front
+    const REVEAL = { duration: reduced ? 0 : 0.8, ease: "power3.inOut", overwrite: true };
+    const main = document.querySelector(".main");
     let returnTo = null;
-    const toggleExpanded = (card) => {
-        const tab = card.querySelector(".section-nav-tab");
-        const duration = reduced ? 0 : 0.8;
 
-        if (!card.classList.contains("current")) {
+    // The x that leaves a card's sliver at the right edge (its left edge sits at
+    // window width - SLIVER - its place in the stack * STEP).
+    const asideX = (s, room) => {
+        const stack = sections.filter((c) => c !== room)
+            .sort((a, b) => slotOf(a, returnTo) - slotOf(b, returnTo));
+        return s.offsetWidth - SLIVER - stack.indexOf(s) * STEP;
+    };
+
+    const toggleExpanded = (room) => {
+        const tab = room.querySelector(".section-nav-tab");
+        const others = sections.filter((s) => s !== room);
+
+        if (!room.classList.contains("current")) {
             returnTo = sections.find((s) => s.classList.contains("current")) || sections[0];
-            sections.forEach((s) => s.classList.toggle("current", s === card));
+            sections.forEach((s) => s.classList.toggle("current", s === room));
             tab.setAttribute("aria-expanded", "true");
-            document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: card } }));
-            gsap.set(card, { zIndex: sections.length + 1 });
-            gsap.to(card, { width: "100%", x: 0, duration, ease: "power3.inOut", overwrite: true });
+            main.classList.add("is-revealing");
+            document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: room } }));
+            gsap.to(room, { width: "100%", x: 0, ...REVEAL });
+            others.forEach((s) => gsap.to(s, { x: asideX(s, room), ...REVEAL }));
             return;
         }
 
-        const back = returnTo || sections.find((s) => s !== card);
-        // Measure the width the stylesheet gives the card in the deck, to shrink back to it.
-        const open = card.offsetWidth;
-        gsap.set(card, { clearProps: "width" });
-        const closed = card.offsetWidth;
-        gsap.set(card, { width: open });
+        const back = returnTo || others[0];
+        // Measure the width the stylesheet gives the room in the deck, to shrink back to it.
+        const open = room.offsetWidth;
+        gsap.set(room, { clearProps: "width" });
+        const closed = room.offsetWidth;
+        gsap.set(room, { width: open });
 
         tab.setAttribute("aria-expanded", "false");
-        gsap.to(card, {
+        main.classList.remove("is-revealing");
+        others.forEach((s) => gsap.to(s, { x: slotX(slotOf(s, back)), ...REVEAL }));
+        gsap.to(room, {
             width: closed,
-            x: slotX(slotOf(card, back)),
-            duration,
-            ease: "power3.inOut",
-            overwrite: true,
+            x: slotX(slotOf(room, back)),
+            ...REVEAL,
             onComplete: () => {
-                gsap.set(card, { clearProps: "width" });
+                gsap.set(room, { clearProps: "width" });
                 sections.forEach((s) => s.classList.toggle("current", s === back));
                 document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: back } }));
                 layout(back, false);
@@ -161,7 +176,15 @@ const handleSections = () => {
     measure();
     layout(sections.find((s) => s.classList.contains("current")) || sections[0], false);
 
-    document.querySelector(".main").addEventListener("click", (e) => {
+    main.addEventListener("click", (e) => {
+        // While the room is open, a click on any card's sliver brings the deck back.
+        const room = sections.find((s) => s.hasAttribute("data-expand") && s.classList.contains("current"));
+        const clicked = e.target.closest(".section");
+        if (room && clicked && clicked !== room) {
+            toggleExpanded(room);
+            return;
+        }
+
         const wrapper = e.target.closest(".section-nav-wrapper");
         if (!wrapper) return;
         const section = wrapper.closest(".section");
@@ -172,7 +195,16 @@ const handleSections = () => {
     // Re-measure in case the tab width changed (e.g. root font size).
     window.addEventListener("resize", () => {
         measure();
-        layout(document.querySelector(".section.current") || sections[0], false);
+        const current = document.querySelector(".section.current") || sections[0];
+        if (!current.hasAttribute("data-expand")) {
+            layout(current, false);
+            return;
+        }
+        // While the Rehearsal Room is open, the deck keeps the order it had before
+        // (the room at the back), with the other cards aside at the right edge.
+        layout(returnTo, false);
+        gsap.set(current, { x: 0 });
+        sections.filter((s) => s !== current).forEach((s) => gsap.set(s, { x: asideX(s, current) }));
     });
 };
 
@@ -1034,21 +1066,47 @@ const handleInfo = () => {
     });
 };
 
-// The Rehearsal Room's intro box: "Start" fades it out, uncovering the room.
+// The Rehearsal Room's intro box: "Start" fades it out, uncovering the room. Once it's
+// closed, a "?" button in the bottom nav (snippets/header.php) brings it back; that
+// button only shows while the room is open.
 const handleIntroBox = () => {
-    document.querySelectorAll(".rehearsal-room .box-item").forEach((box) => {
-        const start = box.querySelector("[data-action='start']");
-        if (!start) return;
-        start.addEventListener("click", () => {
-            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            gsap.to(box, {
-                opacity: 0,
-                duration: reduced ? 0 : 0.4,
-                ease: "power2.out",
-                onComplete: () => { box.hidden = true; },
-            });
+    const room = document.querySelector(".rehearsal-room");
+    const box = room?.querySelector(".box-item");
+    const start = box?.querySelector("[data-action='start']");
+    const reopen = document.querySelector(".nav [data-action='reopen-intro']");
+    if (!start) return;
+
+    const duration = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.4;
+
+    const updateReopen = () => {
+        if (!reopen) return;
+        const show = box.hidden && room.classList.contains("current");
+        if (show === !reopen.hidden) return;
+        reopen.hidden = !show;
+        if (show) gsap.fromTo(reopen, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out" });
+    };
+
+    start.addEventListener("click", () => {
+        gsap.to(box, {
+            opacity: 0,
+            duration: duration(),
+            ease: "power2.out",
+            overwrite: true,
+            onComplete: () => {
+                box.hidden = true;
+                updateReopen();
+            },
         });
     });
+
+    reopen?.addEventListener("click", () => {
+        box.hidden = false;
+        reopen.hidden = true;
+        gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out", overwrite: true });
+        start.focus({ preventScroll: true });
+    });
+
+    document.addEventListener("sectionchange", updateReopen);
 };
 
 const backgroundParallax = () => {

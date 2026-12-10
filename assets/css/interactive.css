@@ -47,6 +47,13 @@
     cursor: alias;
 }
 
+/* While the room is open, the other cards wait as slivers at the right edge;
+   a click on one brings them back. */
+.main.is-revealing .section:not(.rehearsal-room),
+.main.is-revealing .section:not(.rehearsal-room) .section-nav-tab {
+    cursor: pointer;
+}
+
 /* The tab stays above the stage. */
 .rehearsal-room .section-nav-wrapper {
     z-index: 2;
@@ -96,7 +103,8 @@
 .rehearsal-room-collection #collection-container {
     min-height: 100%;
     /* Inside the room's edges, the cards keep clear of the tab and the header. */
-    padding: calc(var(--header-height) + var(--space-xl)) var(--space-xl) var(--space-xl) calc(var(--tab-width) + var(--space-xl));
+    /* On the right, room for the slivers of the cards set aside (see script.js). */
+    padding: calc(var(--header-height) + var(--space-xl)) calc(var(--space-xl) + 3rem) var(--space-xl) calc(var(--tab-width) + var(--space-xl));
     grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
     align-content: start;
     gap: var(--space-m);

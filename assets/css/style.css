@@ -210,6 +210,11 @@ h1 {
     padding: .25rem 2rem;
 }
 
+/* .nav-button sets display, which would otherwise override the hidden attribute. */
+.nav-button[hidden] {
+    display: none;
+}
+
 #info-button {
     display: flex;
     align-items: center;
