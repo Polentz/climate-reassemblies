@@ -959,7 +959,6 @@ const handleInfo = () => {
         e.preventDefault();
         open = !open;
         button.setAttribute("aria-expanded", open);
-        // The visible label is swapped for a × icon in CSS, so name it for screen readers.
         if (open) button.setAttribute("aria-label", "Close");
         else button.removeAttribute("aria-label");
         // header.classList.toggle("info-open", open);

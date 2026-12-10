@@ -24,7 +24,7 @@ body.info-open .footer {
     color: var(--color-white);
 }
 
-body.info-open .info-icon path {
+body.info-open .info-icon svg {
     stroke: var(--color-white);
 }
 
@@ -73,17 +73,21 @@ body {
 body.info-open .header {
     border: none;
     background-color: transparent;
-    color: var(--color-white);
+    /* color: var(--color-white); */
 }
 
 body.info-open .footer {
     border: none;
     background-color: transparent;
-    color: var(--color-white);
+    /* color: var(--color-white); */
 }
 
-body.info-open .info-icon path {
+/* body.info-open .info-icon path {
     stroke: var(--color-white);
+} */
+
+body.info-open .info {
+    pointer-events: all;
 }
 
 .section {
@@ -97,16 +101,16 @@ body.info-open .info-icon path {
 }
 
 .section-layout-wrapper {
-    max-width: 90rem;
+    /* max-width: 90rem;
     margin-left: auto;
-    margin-right: auto;
+    margin-right: auto; */
     padding-top: 4rem;
     padding-bottom: calc(var(--header-height) + 4rem);
     padding-left: 6rem;
     padding-right: 2rem;
 }
 
-.interactive {
+/* .interactive {
     height: calc(var(--doc-height) - var(--header-height) - var(--header-height));
     width: calc(100% - var(--tab-width));
 }
@@ -116,4 +120,4 @@ body.info-open .info-icon path {
     --interactive-bg: var(--color-black);
     float: inline-end;
     clear: both;
-}
+} */
