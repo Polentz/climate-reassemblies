@@ -664,7 +664,7 @@ main {
 /* Timeline: two equal columns either side of a central line. */
 .timeline {
     --timeline-gap: var(--space-2xl);
-    --timeline-dot: .75rem;
+    --timeline-dot: 1.25rem;
 }
 
 .timeline-track {
@@ -749,16 +749,13 @@ main {
     height: var(--timeline-dot);
     border-radius: 50%;
     background: var(--color-black);
-    transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+    /* GSAP scales the dot in as the timeline reaches it (see handleFlow). */
+    transform: scale(var(--dot, 1));
 }
 
 .timeline-row.text-left .timeline-date::after {
     right: auto;
     left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
-}
-
-.timeline-date.is-pending::after {
-    transform: scale(0);
 }
 
 .timeline ul {
@@ -854,7 +851,6 @@ main {
     fill: none;
     stroke: var(--color-black);
     stroke-width: 1;
-    transition: stroke-dashoffset .3s ease-out;
 }
 
 .has-flow .timeline-line {
@@ -876,33 +872,6 @@ main {
 
 .has-flow .grid-item.is-drawn {
     border-color: var(--color-black);
-}
-
-/* Blocks fade up as the drawing reaches them (see handleFlow). An animation
-   rather than a transition, so it leaves each element's own hover transitions alone. */
-.has-flow .reveal:not(.is-visible) {
-    opacity: 0;
-}
-
-.has-flow .reveal.is-visible {
-    animation: reveal .9s cubic-bezier(.22, 1, .36, 1) backwards;
-}
-
-@keyframes reveal {
-    from {
-        opacity: 0;
-        transform: translateY(1.5rem);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .flow path {
-        transition: none;
-    }
-
-    .has-flow .reveal.is-visible {
-        animation: none;
-    }
 }
 
 .gallery-grid {
@@ -1404,13 +1373,12 @@ main {
     }
 }
 
-/* Circle: items placed around a ring. Each item is a zero-size point on the ring,
-   placed from --x and --y (the sine and minus the cosine of its angle, from the
-   snippet); the dot is centred on that point and the label hangs off to its left,
-   so a growing label never moves the dot. handleFlow() draws the ring on scroll;
-   handleCircles() opens the panel. */
-.circle {
-    --circle-dot: .9rem;
+.circle-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
 }
 
 .circle-stage {
@@ -1445,17 +1413,16 @@ main {
     height: 0;
 }
 
-.circle-item:has(.circle-button:hover, .circle-button:focus-visible, .circle-button.is-active) {
+.circle-item:has(.circle-item-dot:hover, .circle-item-dot:focus-visible, .circle-item-dot.is-active) {
     z-index: 1;
 }
 
-/* The button is the dot. */
-.circle-button {
+.circle-item-dot {
     position: absolute;
     top: 0;
     left: 0;
-    width: var(--circle-dot);
-    height: var(--circle-dot);
+    width: .9rem;
+    height: .9rem;
     padding: 0;
     color: var(--color-black);
     background: var(--color-black);
@@ -1468,43 +1435,33 @@ main {
         transform .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.circle-label {
+.circle-item-label {
     position: absolute;
     top: 50%;
     right: calc(100% + .6rem);
-    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: var(--font-size-body);
-    line-height: 1;
     white-space: nowrap;
     transform: translateY(-50%);
-    transition:
-        font-size .4s cubic-bezier(.22, 1, .36, 1),
-        opacity .4s ease;
+    transition: font-size .4s cubic-bezier(.22, 1, .36, 1), opacity .4s ease;
 }
 
-.circle-button:hover,
-.circle-button:focus-visible,
-.circle-button.is-active {
-    background: var(--color-white);
+.circle-item-dot:hover .circle-item-label,
+.circle-item-dot:focus-visible .circle-item-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
 }
 
-.circle-button:hover .circle-label,
-.circle-button:focus-visible .circle-label,
-.circle-button.is-active .circle-label {
+.circle-item-dot.is-active {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.circle-item-dot.is-active .circle-item-label {
     font-size: var(--font-size-large);
 }
 
-.circle-button:focus-visible {
+.circle-item-dot:focus-visible {
     outline: none;
-}
-
-/* Until the drawing reaches it, a dot is hidden (see handleFlow). */
-.circle-item.is-pending .circle-button {
-    transform: translate(-50%, -50%) scale(0);
-}
-
-.circle-item.is-pending .circle-label {
-    opacity: 0;
 }
 
 /* The panel is a non-modal box over the right of the circle, inside the block, so it
@@ -1596,8 +1553,8 @@ main {
         animation: none;
     }
 
-    .circle-button,
-    .circle-label {
+    .circle-item-dot,
+    .circle-item-label {
         transition-duration: .01ms;
     }
 }

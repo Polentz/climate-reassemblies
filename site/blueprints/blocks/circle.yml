@@ -5,9 +5,7 @@ wysiwyg: true
 fields:
   title:
     label: Title
-    type: writer
-    marks: false
-    nodes: false
+    type: text
   items:
     label: Items
     help: >

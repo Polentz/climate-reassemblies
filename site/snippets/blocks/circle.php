@@ -22,26 +22,26 @@ $offset = $random() * 360;
 $close = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" aria-hidden="true"><path d="M20.9,18.2c1.7,1.7,1.1,2.7.6,3.2-.3.3-.7.5-1.2.5-.6,0-1.3-.4-2.1-1.1-.5-.5-5.2-6.2-7.2-8.8h0c-2.1,2.6-6.7,8.3-7.2,8.8-.7.7-1.4,1.1-2.1,1.1s-.8-.2-1.2-.5C0,21-.1,20.3.1,19.6c.2-.4.5-.9,1-1.4.5-.5,6.2-5.2,8.8-7.2h0C7.3,8.9,1.6,4.3,1.1,3.7c-.5-.5-.8-.9-1-1.4C-.1,1.7,0,1,.5.5,1.3-.3,2.5-.1,3.7,1.1c.5.5,5.2,6.2,7.2,8.8h0c2.1-2.6,6.7-8.3,7.2-8.8,1.2-1.2,2.4-1.4,3.2-.6s1.1,1.6-.6,3.2c-.5.5-6.2,5.2-8.8,7.2h0c2.6,2,8.3,6.7,8.8,7.2Z"/></svg>';
 ?>
 <div class="circle" data-circle>
-    <?php if ($block->title()->isNotEmpty()): ?>
-        <div class="item-header">
-            <h2 class="text-style-h2"><?= $block->title() ?></h2>
-        </div>
-    <?php endif ?>
-
     <div class="circle-stage">
+        <?php if ($block->title()->isNotEmpty()): ?>
+            <div class="circle-title">
+                <p class="button nav-button">
+                    <?= $block->title() ?>
+                </p>
+            </div>
+        <?php endif ?>
         <ul class="circle-orbit">
             <?php $i = 0 ?>
             <?php foreach ($items as $item): ?>
                 <?php
-                // Clockwise from the top: --x and --y place the item on the ring (see .circle-item).
                 $angle = deg2rad($offset + $i * $step + ($random() - 0.5) * $step * 0.6);
                 $x = round(sin($angle), 4);
                 $y = round(-cos($angle), 4);
                 $heading = 'circle-' . $block->id() . '-' . $i;
                 ?>
                 <li class="circle-item" style="--x: <?= $x ?>; --y: <?= $y ?>">
-                    <button class="circle-button" type="button" aria-haspopup="dialog">
-                        <span class="circle-label"><?= $item->title()->esc() ?></span>
+                    <button class="circle-item-dot" type="button" aria-haspopup="dialog">
+                        <span class="circle-item-label text-style-p"><?= $item->title()->esc() ?></span>
                     </button>
                     <template>
                         <article class="circle-panel-item" aria-labelledby="<?= $heading ?>">

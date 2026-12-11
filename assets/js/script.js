@@ -830,17 +830,23 @@ const handleVideoPlayers = (scope = document) => {
     });
 };
 
-// Lines that draw themselves as the card scrolls: the rules around quotes, the
-// timeline's own line and the card borders.
+// Lines that draw themselves in, and the blocks that fade in with them: GSAP animates
+// them and ScrollTrigger says when. The rules around quotes, the card borders and the
+// circle rings draw in whole once their block comes into view. The timeline's own line
+// is the exception: it is scrubbed by the scroll.
 const handleFlow = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const narrow = window.matchMedia("(max-width: 900px)");
 
-    const TIP = 0.7;    // how far down the window the drawing happens
-    const BRANCH = 240; // scroll distance it takes a rule to grow out
-    const STAGGER = 0.1; // seconds between elements that fade in together
+    const DRAW = 1;      // seconds a line takes to draw itself in
+    const FADE = 0.9;    // seconds a block takes to fade up
+    const RISE = 24;     // pixels a block rises as it fades in
+    const STAGGER = 0.1; // seconds between elements that come into view together
 
-    // What fades in as the drawing reaches it. Cards keep their box, whose border
+    // With reduced motion everything is shown at once.
+    const motion = (seconds) => (reduced.matches ? 0 : seconds);
+
+    // What fades in as it comes into view. Cards keep their box, whose border
     // is drawn, and fade in what is inside.
     const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
         + ".timeline > .text-style-h2, .timeline-row, .timeline-footer, "
@@ -852,7 +858,30 @@ const handleFlow = () => {
         return element;
     };
 
-    const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
+    // Hides elements until they fade up. Their own CSS transitions (some have
+    // `transition: all`) are switched off meanwhile, so they don't drag behind GSAP.
+    const hide = (elements) => {
+        elements.forEach((element) => (element.style.transition = "none"));
+        gsap.set(elements, { opacity: 0 });
+    };
+
+    // Fades hidden elements up, one after another. The inline styles are cleared at
+    // the end, so the elements' own CSS (hover transforms and the like) takes over again.
+    const fadeUp = (elements, delay, stagger) => gsap.fromTo(elements,
+        { opacity: 0, y: RISE },
+        {
+            opacity: 1,
+            y: 0,
+            duration: motion(FADE),
+            delay: motion(delay),
+            stagger,
+            ease: "power4.out",
+            clearProps: "opacity,transform,transition",
+        });
+
+    // The stagger for things that come into view together, capped so a fast scroll
+    // doesn't leave a long queue of blank blocks.
+    const queue = (i) => motion(Math.min(i, 4) * STAGGER);
 
     document.querySelectorAll("[data-flow]").forEach((content) => {
         const section = content.closest(".section");
@@ -862,16 +891,45 @@ const handleFlow = () => {
         content.prepend(svg);
         content.classList.add("has-flow");
 
-        // Elements still waiting to fade in. Once shown, they stay.
-        let hidden = [...content.querySelectorAll(REVEAL)].map((element) => {
-            element.classList.add("reveal");
-            return { element, y: 0 };
-        });
+        // Where a trigger fires: when the element's `edge` passes `fraction` of the way
+        // down the card. Blocks the scroll can't bring that high fire just before the
+        // end of it instead. Unlike clamp(), this doesn't hold back blocks that are
+        // already in view at the top: their start stays before 0, so they fire on load.
+        const when = (edge, fraction) => (self) => {
+            const scroller = section.getBoundingClientRect();
+            const y = self.trigger.getBoundingClientRect()[edge] - scroller.top + section.scrollTop;
+            return Math.min(y - section.clientHeight * fraction, ScrollTrigger.maxScroll(section) - 1);
+        };
 
-        let strokes = []; // every line: its path, and the stretch of scrolling that draws it
-        let cards = [];
-        let dates = [];
-        let end = 0;
+        // Things come into view when their top passes 70% down the card.
+        const START = when("top", 0.7);
+
+        // Runs `enter` (with the elements that arrived together) as elements come
+        // into view, once. With reduced motion, straight away.
+        const whenInView = (elements, enter, start = START) => {
+            if (!elements.length) return;
+            if (reduced.matches) return enter(elements);
+            ScrollTrigger.batch(elements, { scroller: section, start, once: true, onEnter: enter });
+        };
+
+        const lines = new Map();     // each block's undrawn lines, remade on every build
+        const started = new WeakMap(); // when each block's lines started drawing in (ms)
+        const circlesInView = new WeakSet();
+        const circlesShown = new WeakSet();
+        let scrubs = [];             // the timeline's scroll-driven lines
+
+        // Rebuilds the lines when the layout changes, at most once a frame, and has
+        // ScrollTrigger measure the blocks again.
+        let ticking = false;
+        const request = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                ticking = false;
+                build();
+                ScrollTrigger.refresh();
+            });
+        };
 
         // Where an element sits inside the content. offsetTop ignores transforms, so
         // blocks that are still animating in are measured where they will end up.
@@ -884,162 +942,194 @@ const handleFlow = () => {
             return { x, y, width: element.offsetWidth, height: element.offsetHeight };
         };
 
-        // Adds one path of the given length, drawn while the head goes from `from` to `to`.
-        // `ease` turns that stretch of scrolling (0–1) into how much of the path is drawn.
-        const path = (d, length, from, to, ease = (p) => p) => {
+        // Adds one undrawn path of the given length.
+        const path = (d, length) => {
             if (length < 1) return null;
 
             const element = svgElement("path", { d });
-            element.style.strokeDasharray = `${length} ${length}`;
-            element.style.strokeDashoffset = length;
+            gsap.set(element, { strokeDasharray: `${length} ${length}`, strokeDashoffset: length });
             svg.append(element);
-
-            const item = { path: element, length, from, to, ease };
-            strokes.push(item);
-            end = Math.max(end, to);
-            return item;
+            return element;
         };
 
-        // Adds one straight-edged line through the points.
-        const stroke = (points, from, to) => {
+        // Adds one undrawn straight-edged line through the points.
+        const stroke = (points) => {
             const length = points.slice(1).reduce((sum, [x, y], i) =>
                 sum + Math.abs(x - points[i][0]) + Math.abs(y - points[i][1]), 0);
-            return path("M" + points.map((p) => p.join(" ")).join(" L"), length, from, to);
+            return path("M" + points.map((p) => p.join(" ")).join(" L"), length);
         };
 
-        const build = () => {
-            const width = content.clientWidth;
-            const height = content.clientHeight;
-            if (!width || !height) return;
+        // A circle's items fade in one after another, clockwise from the top, once the
+        // whole circle is on screen and not before its ring has finished drawing.
+        const showDots = (orbit) => {
+            if (circlesShown.has(orbit) || !circlesInView.has(orbit) || !started.has(orbit)) return;
+            circlesShown.add(orbit);
+            const wait = Math.max((started.get(orbit) - performance.now()) / 1000 + DRAW, 0);
+            fadeUp([...orbit.querySelectorAll(".circle-item")], wait, motion(STAGGER));
+        };
 
+        // Draws a block's lines in, `delay` seconds from now. A negative delay picks up
+        // a drawing that is already under way, partway through.
+        const drawIn = (element, delay) => {
+            if (!started.has(element)) started.set(element, performance.now() + delay * 1000);
+            if (element.matches(".circle-orbit")) showDots(element);
+
+            // Not measured yet: the next build draws it in.
+            const parts = lines.get(element);
+            if (!parts) return;
+
+            // A finished card gets its real border back, so its rounded hover still works,
+            // and the rebuild leaves out its drawn lines.
+            const done = element.matches(".grid-item")
+                ? () => {
+                    element.classList.add("is-drawn");
+                    request();
+                }
+                : null;
+
+            if (!parts.length) return done?.();
+
+            gsap.to(parts, {
+                strokeDashoffset: 0,
+                duration: motion(DRAW),
+                delay,
+                ease: "power2.inOut",
+                onComplete: done,
+            });
+        };
+
+        // Makes the lines to fit the blocks as they are laid out now.
+        const build = () => {
+            if (!content.clientWidth || !content.clientHeight) return;
+
+            gsap.killTweensOf([...svg.children]);
+            scrubs.forEach((tween) => tween.scrollTrigger?.kill());
+            scrubs = [];
             svg.replaceChildren();
-            strokes = [];
-            end = height;
+            lines.clear();
 
             // A horizontal rule growing from the middle of a block towards both ends.
             // On narrow screens it grows from the left.
             const rule = (box, y) => {
                 const start = narrow.matches ? box.x : box.x + box.width / 2;
-                [box.x, box.x + box.width].forEach((to) => stroke([[start, y], [to, y]], y, y + BRANCH));
+                return [box.x, box.x + box.width].map((to) => stroke([[start, y], [to, y]]));
             };
 
             content.querySelectorAll(".flex-column-item").forEach((element) => {
                 if (!element.querySelector(":scope > .text-style-quote")) return;
                 const box = place(element);
-                rule(box, box.y + 0.5);
-                rule(box, box.y + box.height - 0.5);
-            });
-
-            content.querySelectorAll(".timeline-track").forEach((element) => {
-                const box = place(element);
-                const top = box.y + 0.5;
-                const bottom = box.y + box.height - 0.5;
-                const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
-                const x = Math.round(box.x + line) + 0.5;
-
-                stroke([[x, top], [x, bottom]], top, bottom);
+                lines.set(element, [
+                    ...rule(box, box.y + 0.5),
+                    ...rule(box, box.y + box.height - 0.5),
+                ]);
             });
 
             // Circle rings: two halves from the top, round both sides, meeting at the bottom.
-            // The ease keeps each half's tip level with the drawing as it goes down, so a
-            // dot appears just as the line reaches it.
             content.querySelectorAll(".circle-orbit").forEach((element) => {
                 const box = place(element);
                 const r = box.width / 2 - 0.5;
                 const cx = box.x + box.width / 2;
                 const top = box.y + 0.5;
                 const bottom = top + 2 * r;
-                const ease = (p) => Math.acos(1 - 2 * p) / Math.PI;
 
-                [0, 1].forEach((sweep) => path(
-                    `M${cx} ${top} A${r} ${r} 0 0 ${sweep} ${cx} ${bottom}`,
-                    Math.PI * r, top, bottom, ease));
+                lines.set(element, [0, 1].map((sweep) => path(
+                    `M${cx} ${top} A${r} ${r} 0 0 ${sweep} ${cx} ${bottom}`, Math.PI * r)));
             });
 
-            // Card borders: from the middle of the top edge, round both ways, finishing together as the drawing passes the bottom of the card.
-            cards = [...content.querySelectorAll(".grid-item")].map((element) => {
+            // Card borders: from the middle of the top edge, round both ways, meeting at the bottom.
+            content.querySelectorAll(".grid-item").forEach((element) => {
+                if (element.classList.contains("is-drawn")) return;
                 const box = place(element);
                 const left = box.x + 0.5;
                 const right = box.x + box.width - 0.5;
                 const top = box.y + 0.5;
                 const bottom = box.y + box.height - 0.5;
                 const start = (left + right) / 2;
-                const to = top + Math.max(box.height, BRANCH);
 
-                const parts = [
-                    stroke([[start, top], [left, top], [left, bottom], [start, bottom]], top, to),
-                    stroke([[start, top], [right, top], [right, bottom], [start, bottom]], top, to),
-                ];
-
-                return { element, parts: parts.filter(Boolean) };
+                lines.set(element, [
+                    stroke([[start, top], [left, top], [left, bottom], [start, bottom]]),
+                    stroke([[start, top], [right, top], [right, bottom], [start, bottom]]),
+                ]);
             });
 
-            // Timeline dates and circle items wait, hidden, for the drawing to reach them.
-            dates = [...content.querySelectorAll(".timeline-date, .circle-item")]
-                .map((element) => ({ element, y: place(element).y }));
+            lines.forEach((parts, element) => lines.set(element, parts.filter(Boolean)));
 
-            hidden.forEach((item) => (item.y = place(item.element).y));
-        };
+            // The timeline's line follows the scroll, its tip 70% down the card, and
+            // reaches the bottom by the end of the scroll at the latest.
+            content.querySelectorAll(".timeline-track").forEach((element) => {
+                const box = place(element);
+                const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
+                const x = Math.round(box.x + line) + 0.5;
+                const top = box.y + 0.5;
 
-        // How far down the content the drawing should have got.
-        const target = () => {
-            if (reduced.matches) return end;
+                const item = stroke([[x, top], [x, top + box.height - 1]]);
+                if (!item) return;
+                if (reduced.matches) return gsap.set(item, { strokeDashoffset: 0 });
 
-            const tip = window.innerHeight * TIP - content.getBoundingClientRect().top;
-
-            // The last blocks can't be scrolled as high as the tip, so make up the
-            // difference gradually over the final stretch of scrolling.
-            const remaining = Math.max(section.scrollHeight - section.clientHeight - section.scrollTop, 0);
-            const short = end - (tip + remaining);
-            if (short <= 0) return tip;
-            return tip + short * clamp(1 - remaining / Math.max(short * 2, 1));
-        };
-
-        const draw = () => {
-            const at = target();
-            const progress = ({ from, to }) => (to > from ? clamp((at - from) / (to - from)) : Number(at >= to));
-
-            strokes.forEach((item) => {
-                item.path.style.strokeDashoffset = item.length * (1 - item.ease(progress(item)));
+                scrubs.push(gsap.to(item, {
+                    strokeDashoffset: 0,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: element,
+                        scroller: section,
+                        start: START,
+                        end: "clamp(bottom 70%)",
+                        scrub: 0.3,
+                    },
+                }));
             });
-            // A finished card gets its real border back, so its rounded hover still works.
-            cards.forEach(({ element, parts }) => {
-                const done = parts.every((item) => progress(item) === 1);
-                element.classList.toggle("is-drawn", done);
-                parts.forEach(({ path }) => (path.style.visibility = done ? "hidden" : ""));
-            });
-            dates.forEach(({ element, y }) => element.classList.toggle("is-pending", y > at));
 
-            let shown = 0;
-            hidden = hidden.filter(({ element, y }) => {
-                if (y > at) return true;
-                // Capped, so a fast scroll doesn't leave a long queue of blank blocks.
-                element.style.animationDelay = `${Math.min(shown++, 4) * STAGGER}s`;
-                element.classList.add("is-visible");
-                return false;
+            // Blocks that had already started carry on where they were.
+            const now = performance.now();
+            lines.forEach((parts, element) => {
+                if (started.has(element)) drawIn(element, (started.get(element) - now) / 1000);
             });
         };
 
-        let ticking = false;
-        let stale = true;
-        const request = (rebuild) => {
-            stale ||= rebuild === true;
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-                ticking = false;
-                if (stale) build();
-                stale = false;
-                draw();
-            });
-        };
+        // Blocks fade up as they come into view.
+        const faders = [...content.querySelectorAll(REVEAL)];
+        hide(faders);
+        whenInView(faders, (batch) => fadeUp(batch, 0, queue));
 
-        section.addEventListener("scroll", () => request(), { passive: true });
-        window.addEventListener("resize", () => request(true));
-        reduced.addEventListener("change", () => request(true));
-        document.fonts.ready.then(() => request(true));
+        // A timeline date's dot pops in as the timeline reaches it, and back out above it.
+        content.querySelectorAll(".timeline-date").forEach((date) => {
+            if (reduced.matches) return;
+            gsap.set(date, { "--dot": 0 });
+            const dot = (value, ease) => gsap.to(date, {
+                "--dot": value,
+                duration: motion(0.4),
+                ease,
+                overwrite: "auto",
+            });
+            ScrollTrigger.create({
+                trigger: date,
+                scroller: section,
+                start: START,
+                onEnter: () => dot(1, "back.out(1.7)"),
+                onLeaveBack: () => dot(0, "power2.out"),
+            });
+        });
+
+        // Circle items wait, hidden, for the whole circle to be on screen.
+        const orbits = [...content.querySelectorAll(".circle-orbit")];
+        orbits.forEach((orbit) => hide([...orbit.querySelectorAll(".circle-item")]));
+        whenInView(orbits, (batch) => batch.forEach((orbit) => {
+            circlesInView.add(orbit);
+            showDots(orbit);
+        }), when("bottom", 1));
+
+        build();
+
+        // The quotes, rings and cards draw their lines in as they come into view.
+        const drawn = [...content.querySelectorAll(".flex-column-item, .circle-orbit, .grid-item")]
+            .filter((element) => !element.matches(".flex-column-item")
+                || element.querySelector(":scope > .text-style-quote"));
+        whenInView(drawn, (batch) => batch.forEach((element, i) => drawIn(element, queue(i))));
+
+        window.addEventListener("resize", request);
+        document.fonts.ready.then(request);
         // Covers images loading and anything else that moves the blocks.
-        new ResizeObserver(() => request(true)).observe(content);
+        new ResizeObserver(request).observe(content);
     });
 };
 
@@ -1294,7 +1384,7 @@ const handleCircles = () => {
     document.querySelectorAll("[data-circle]").forEach((circle) => {
         const panel = circle.querySelector(".circle-panel");
         const body = panel.querySelector(".circle-panel-body");
-        const buttons = [...circle.querySelectorAll(".circle-button")];
+        const buttons = [...circle.querySelectorAll(".circle-item-dot")];
         let opener = null;
 
         const close = () => {
