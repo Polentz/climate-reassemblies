@@ -130,22 +130,26 @@ const handleSections = () => {
         return s.offsetWidth - SLIVER - stack.indexOf(s) * STEP;
     };
 
-    const toggleExpanded = (room) => {
+    // `instant` opens the room with no animation: the first visit of a session lands
+    // straight in it (see the intro below).
+    const toggleExpanded = (room, instant = false) => {
         const tab = room.querySelector(".section-nav-tab");
         const others = sections.filter((s) => s !== room);
 
         if (!room.classList.contains("current")) {
+            const reveal = instant ? { ...REVEAL, duration: 0 } : REVEAL;
             returnTo = sections.find((s) => s.classList.contains("current")) || sections[0];
             sections.forEach((s) => s.classList.toggle("current", s === room));
             tab.setAttribute("aria-expanded", "true");
             main.classList.add("is-revealing");
             document.dispatchEvent(new CustomEvent("sectionchange", { detail: { section: room } }));
-            gsap.to(room, { width: "100%", x: 0, ...REVEAL });
-            others.forEach((s) => gsap.to(s, { x: asideX(s, room), ...REVEAL }));
+            gsap.to(room, { width: "100%", x: 0, ...reveal });
+            others.forEach((s) => gsap.to(s, { x: asideX(s, room), ...reveal }));
             return;
         }
 
         const back = returnTo || others[0];
+        introPending = false; // However the room is left, the intro is over.
         // Measure the width the stylesheet gives the room in the deck, to shrink back to it.
         const open = room.offsetWidth;
         gsap.set(room, { clearProps: "width" });
@@ -170,6 +174,32 @@ const handleSections = () => {
 
     measure();
     layout(sections.find((s) => s.classList.contains("current")) || sections[0], false);
+
+    // The very first time the home page is loaded in this browser, the visit opens in
+    // the Rehearsal Room with its intro box; the box's "Start" (handleIntroBox sends
+    // "introstart") closes the room onto the first section. Every later load opens on
+    // the first section as usual. Kept in localStorage, like the collection itself, so
+    // the two are kept and lost together (cleared site data, private window, another
+    // browser), and a first visit always has an empty collection, so the box is shown.
+    const INTRO_KEY = "climate-reassemblies.intro-seen";
+    const introRoom = sections.find((s) => s.hasAttribute("data-expand"));
+    let introPending = false;
+    if (introRoom) {
+        try {
+            introPending = localStorage.getItem(INTRO_KEY) !== "1";
+            localStorage.setItem(INTRO_KEY, "1");
+        } catch {
+            // Storage blocked (some private modes): skip the intro rather than show
+            // it on every load.
+        }
+        if (introPending) toggleExpanded(introRoom, true);
+    }
+
+    document.addEventListener("introstart", () => {
+        if (!introPending) return;
+        introPending = false;
+        if (introRoom.classList.contains("current")) toggleExpanded(introRoom);
+    });
 
     main.addEventListener("click", (e) => {
         // While the room is open, a click on any card's sliver brings the deck back.
@@ -1269,13 +1299,17 @@ const handleIntroBox = () => {
 
     const updateReopen = () => {
         if (!navReopen) return;
-        const show = box.hidden && room.classList.contains("current");
+        // Not while the room is closing (it keeps .current until its animation ends).
+        const show = box.hidden && room.classList.contains("current")
+            && document.querySelector(".main")?.classList.contains("is-revealing");
         if (show === !navReopen.hidden) return;
         navReopen.hidden = !show;
         if (show) gsap.fromTo(navReopen, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out" });
     };
 
     start.addEventListener("click", () => {
+        // On the session's first visit this also closes the room (see handleSections).
+        document.dispatchEvent(new CustomEvent("introstart"));
         gsap.to(box, {
             opacity: 0,
             duration: duration(),
