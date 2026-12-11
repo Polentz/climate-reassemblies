@@ -844,7 +844,7 @@ const handleFlow = () => {
     // is drawn, and fade in what is inside.
     const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
         + ".timeline > .text-style-h2, .timeline-row, .timeline-footer, "
-        + ".media-gallery > .text-style-h2, .media-gallery-item";
+        + ".media-gallery > .text-style-h2, .media-gallery-item, .circle > .item-header";
 
     const svgElement = (name, attributes = {}) => {
         const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -884,21 +884,27 @@ const handleFlow = () => {
             return { x, y, width: element.offsetWidth, height: element.offsetHeight };
         };
 
-        // Adds one line through the points, drawn while the head goes from `from` to `to`.
-        const stroke = (points, from, to) => {
-            const length = points.slice(1).reduce((sum, [x, y], i) =>
-                sum + Math.abs(x - points[i][0]) + Math.abs(y - points[i][1]), 0);
+        // Adds one path of the given length, drawn while the head goes from `from` to `to`.
+        // `ease` turns that stretch of scrolling (0–1) into how much of the path is drawn.
+        const path = (d, length, from, to, ease = (p) => p) => {
             if (length < 1) return null;
 
-            const path = svgElement("path", { d: "M" + points.map((p) => p.join(" ")).join(" L") });
-            path.style.strokeDasharray = `${length} ${length}`;
-            path.style.strokeDashoffset = length;
-            svg.append(path);
+            const element = svgElement("path", { d });
+            element.style.strokeDasharray = `${length} ${length}`;
+            element.style.strokeDashoffset = length;
+            svg.append(element);
 
-            const item = { path, length, from, to };
+            const item = { path: element, length, from, to, ease };
             strokes.push(item);
             end = Math.max(end, to);
             return item;
+        };
+
+        // Adds one straight-edged line through the points.
+        const stroke = (points, from, to) => {
+            const length = points.slice(1).reduce((sum, [x, y], i) =>
+                sum + Math.abs(x - points[i][0]) + Math.abs(y - points[i][1]), 0);
+            return path("M" + points.map((p) => p.join(" ")).join(" L"), length, from, to);
         };
 
         const build = () => {
@@ -934,6 +940,22 @@ const handleFlow = () => {
                 stroke([[x, top], [x, bottom]], top, bottom);
             });
 
+            // Circle rings: two halves from the top, round both sides, meeting at the bottom.
+            // The ease keeps each half's tip level with the drawing as it goes down, so a
+            // dot appears just as the line reaches it.
+            content.querySelectorAll(".circle-orbit").forEach((element) => {
+                const box = place(element);
+                const r = box.width / 2 - 0.5;
+                const cx = box.x + box.width / 2;
+                const top = box.y + 0.5;
+                const bottom = top + 2 * r;
+                const ease = (p) => Math.acos(1 - 2 * p) / Math.PI;
+
+                [0, 1].forEach((sweep) => path(
+                    `M${cx} ${top} A${r} ${r} 0 0 ${sweep} ${cx} ${bottom}`,
+                    Math.PI * r, top, bottom, ease));
+            });
+
             // Card borders: from the middle of the top edge, round both ways, finishing together as the drawing passes the bottom of the card.
             cards = [...content.querySelectorAll(".grid-item")].map((element) => {
                 const box = place(element);
@@ -952,7 +974,8 @@ const handleFlow = () => {
                 return { element, parts: parts.filter(Boolean) };
             });
 
-            dates = [...content.querySelectorAll(".timeline-date")]
+            // Timeline dates and circle items wait, hidden, for the drawing to reach them.
+            dates = [...content.querySelectorAll(".timeline-date, .circle-item")]
                 .map((element) => ({ element, y: place(element).y }));
 
             hidden.forEach((item) => (item.y = place(item.element).y));
@@ -977,7 +1000,7 @@ const handleFlow = () => {
             const progress = ({ from, to }) => (to > from ? clamp((at - from) / (to - from)) : Number(at >= to));
 
             strokes.forEach((item) => {
-                item.path.style.strokeDashoffset = item.length * (1 - progress(item));
+                item.path.style.strokeDashoffset = item.length * (1 - item.ease(progress(item)));
             });
             // A finished card gets its real border back, so its rounded hover still works.
             cards.forEach(({ element, parts }) => {
@@ -1262,6 +1285,56 @@ const handleMediaGalleries = () => {
     });
 };
 
+// Circle blocks: clicking an item copies its <template> into the panel, so the panel only
+// ever holds the clicked item. The panel is a plain box over the page, not a modal: the
+// section behind it keeps scrolling and stays clickable, and clicking another item swaps
+// the panel's content. It sits inside the block, so it scrolls with the section. Escape,
+// the close button or a click anywhere outside the panel closes it. .is-active keeps the clicked item enlarged.
+const handleCircles = () => {
+    document.querySelectorAll("[data-circle]").forEach((circle) => {
+        const panel = circle.querySelector(".circle-panel");
+        const body = panel.querySelector(".circle-panel-body");
+        const buttons = [...circle.querySelectorAll(".circle-button")];
+        let opener = null;
+
+        const close = () => {
+            if (!panel.open) return;
+            // Focus inside the panel would be lost as it hides, so it goes back to the item.
+            if (panel.contains(document.activeElement)) opener?.focus();
+            panel.close();
+        };
+
+        buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const template = button.parentElement.querySelector("template");
+                body.replaceChildren(template.content.cloneNode(true));
+                panel.setAttribute("aria-labelledby", body.querySelector("h3")?.id ?? "");
+                buttons.forEach((other) => other.classList.toggle("is-active", other === button));
+                opener = button;
+                if (!panel.open) panel.show();
+            });
+        });
+
+        panel.querySelector("[data-action='close']").addEventListener("click", close);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") close();
+        });
+
+        // A click on one of this block's items swaps the content instead (see above).
+        document.addEventListener("pointerdown", (event) => {
+            if (panel.contains(event.target)) return;
+            if (buttons.some((button) => button.contains(event.target))) return;
+            close();
+        });
+
+        panel.addEventListener("close", () => {
+            body.replaceChildren();
+            buttons.forEach((button) => button.classList.remove("is-active"));
+        });
+    });
+};
+
 // Start as soon as the HTML is parsed, without waiting for images to download.
 document.addEventListener("DOMContentLoaded", () => {
     history.scrollRestoration = "manual";
@@ -1271,6 +1344,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleCollection();
     handleVideoPlayers();
     handleMediaGalleries();
+    handleCircles();
     handleFlow();
     handleInfo();
     handleIntroBox();

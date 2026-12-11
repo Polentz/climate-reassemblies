@@ -1403,3 +1403,201 @@ main {
         animation: none;
     }
 }
+
+/* Circle: items placed around a ring. Each item is a zero-size point on the ring,
+   placed from --x and --y (the sine and minus the cosine of its angle, from the
+   snippet); the dot is centred on that point and the label hangs off to its left,
+   so a growing label never moves the dot. handleFlow() draws the ring on scroll;
+   handleCircles() opens the panel. */
+.circle {
+    --circle-dot: .9rem;
+}
+
+.circle-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-xl) 0;
+}
+
+/* The ring is an inset 1px shadow, so the middle of the line sits half a pixel inside
+   the edge; items are placed on that same radius. */
+.circle-orbit {
+    position: relative;
+    width: min(calc(var(--doc-height) * .65), 100%);
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--color-black);
+}
+
+.has-flow .circle-orbit {
+    box-shadow: none;
+}
+
+.circle-item {
+    position: absolute;
+    left: calc(50% + (50% - .5px) * var(--x));
+    top: calc(50% + (50% - .5px) * var(--y));
+    width: 0;
+    height: 0;
+}
+
+.circle-item:has(.circle-button:hover, .circle-button:focus-visible, .circle-button.is-active) {
+    z-index: 1;
+}
+
+/* The button is the dot. */
+.circle-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--circle-dot);
+    height: var(--circle-dot);
+    padding: 0;
+    color: var(--color-black);
+    background: var(--color-black);
+    border: 1px solid var(--color-black);
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition:
+        background .3s ease,
+        transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.circle-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + .6rem);
+    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-body);
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    transition:
+        font-size .4s cubic-bezier(.22, 1, .36, 1),
+        opacity .4s ease;
+}
+
+.circle-button:hover,
+.circle-button:focus-visible,
+.circle-button.is-active {
+    background: var(--color-white);
+}
+
+.circle-button:hover .circle-label,
+.circle-button:focus-visible .circle-label,
+.circle-button.is-active .circle-label {
+    font-size: var(--font-size-large);
+}
+
+.circle-button:focus-visible {
+    outline: none;
+}
+
+/* Until the drawing reaches it, a dot is hidden (see handleFlow). */
+.circle-item.is-pending .circle-button {
+    transform: translate(-50%, -50%) scale(0);
+}
+
+.circle-item.is-pending .circle-label {
+    opacity: 0;
+}
+
+/* The panel is a non-modal box over the right of the circle, inside the block, so it
+   scrolls with the section. It is at least as tall as the stage and grows with its text. */
+.circle-panel {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto auto;
+    width: min(28rem, 100%);
+    height: auto;
+    min-height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: var(--color-black);
+    background: var(--color-white);
+    border: 1px solid var(--color-black);
+}
+
+.circle-panel[open] {
+    animation: circle-panel-in .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes circle-panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(2rem);
+    }
+}
+
+.circle-panel-inner {
+    position: relative;
+    padding: var(--space-m);
+}
+
+.circle-panel-close {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+}
+
+.circle-panel .close-button {
+    transform: none;
+}
+
+.circle-panel-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding-right: 2.5rem;
+}
+
+.circle-panel-intro,
+.circle-panel-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.circle-panel-notes ul {
+    list-style: disc;
+    padding-left: var(--space-m);
+}
+
+.circle-panel-notes ol {
+    list-style: decimal;
+    padding-left: var(--space-m);
+}
+
+/* Narrow screens: room is left beside the ring for the labels, and the panel
+   covers the whole width of the block. */
+@media (max-width: 900px) {
+    .circle {
+        --circle-dot: .75rem;
+    }
+
+    .circle-orbit {
+        width: min(calc(var(--doc-height) * .65), 70%);
+    }
+
+    .circle-panel {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .circle-panel[open] {
+        animation: none;
+    }
+
+    .circle-button,
+    .circle-label {
+        transition-duration: .01ms;
+    }
+}

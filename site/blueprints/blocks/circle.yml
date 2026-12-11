@@ -1,0 +1,53 @@
+name: Circle
+icon: circle
+preview: fields
+wysiwyg: true
+fields:
+  title:
+    label: Title
+    type: writer
+    marks: false
+    nodes: false
+  items:
+    label: Items
+    help: >
+      Each item is a dot that orbits slowly around the circle, at a random place along it.
+      Clicking an item opens its text in a panel on the right.
+    type: structure
+    columns:
+      title:
+        width: 1/3
+      intro:
+        width: 2/3
+    fields:
+      title:
+        label: Title
+        help: Shown next to the dot and at the top of the panel.
+        type: text
+        required: true
+      intro:
+        label: Intro
+        help: The large text in the panel.
+        type: writer
+        marks:
+          - bold
+          - italic
+          - underline
+          - link
+          - email
+          - clear
+      notes:
+        label: Notes
+        help: The small monospace text below the intro.
+        type: writer
+        marks:
+          - bold
+          - italic
+          - underline
+          - link
+          - email
+          - clear
+        nodes:
+          - paragraph
+          - bulletList
+          - orderedList

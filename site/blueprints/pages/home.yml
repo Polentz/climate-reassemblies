@@ -44,6 +44,7 @@ columns:
           - grid
           - gallery
           - timeline
+          - circle
   sidebar:
     width: 1/3
     sections:
