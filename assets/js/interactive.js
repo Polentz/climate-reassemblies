@@ -79,7 +79,77 @@ const handleInteractiveBackground = () => {
         return points;
     };
 
+    // Paths made of M, L, H, V, C and Z (absolute or relative) are turned into a fine
+    // polyline here. The browser's getPointAtLength measures from the start of the path
+    // on every call, which takes 100ms+ on the long drawings. Returns null for anything
+    // else (arcs, quadratic curves), which then falls back to the browser.
+    const CURVE_STEPS = 16;
+    const flatten = (d) => {
+        const tokens = d.match(/[a-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+        const poly = [];
+        let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0;
+        const num = () => parseFloat(tokens[i++]);
+        // jump: a new subpath starts here, so no length is counted to reach it
+        const add = (px, py, jump = false) => poly.push({ x: px, y: py, jump });
+        while (i < tokens.length) {
+            const before = i;
+            if (/[a-z]/i.test(tokens[i])) cmd = tokens[i++];
+            const rel = cmd !== cmd.toUpperCase();
+            const ox = rel ? x : 0, oy = rel ? y : 0;
+            switch (cmd.toUpperCase()) {
+                case "M":
+                    x = ox + num(); y = oy + num(); sx = x; sy = y;
+                    add(x, y, poly.length > 0);
+                    cmd = rel ? "l" : "L"; // further pairs are lines
+                    break;
+                case "L": x = ox + num(); y = oy + num(); add(x, y); break;
+                case "H": x = ox + num(); add(x, y); break;
+                case "V": y = oy + num(); add(x, y); break;
+                case "C": {
+                    const x1 = ox + num(), y1 = oy + num();
+                    const x2 = ox + num(), y2 = oy + num();
+                    const ex = ox + num(), ey = oy + num();
+                    for (let k = 1; k <= CURVE_STEPS; k++) {
+                        const t = k / CURVE_STEPS, u = 1 - t;
+                        const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+                        add(a * x + b * x1 + c * x2 + e * ex, a * y + b * y1 + c * y2 + e * ey);
+                    }
+                    x = ex; y = ey;
+                    break;
+                }
+                case "Z": x = sx; y = sy; add(x, y); break;
+                default: return null;
+            }
+            if (i === before || Number.isNaN(x) || Number.isNaN(y)) return null;
+        }
+        return poly.length > 1 ? poly : null;
+    };
+
+    // Evenly spaced points along a polyline, like getPointAtLength would give.
+    const resample = (poly) => {
+        const acc = [0];
+        for (let k = 1; k < poly.length; k++) {
+            const a = poly[k - 1], b = poly[k];
+            acc.push(acc[k - 1] + (b.jump ? 0 : Math.hypot(b.x - a.x, b.y - a.y)));
+        }
+        const length = acc[acc.length - 1];
+        const count = Math.max(2, Math.ceil(length / SPACING) + 1);
+        const points = [];
+        let k = 1;
+        for (let i = 0; i < count; i++) {
+            const target = (length * i) / (count - 1);
+            while (k < poly.length - 1 && acc[k] < target) k++;
+            const seg = acc[k] - acc[k - 1];
+            const t = seg ? (target - acc[k - 1]) / seg : 1;
+            const a = poly[k - 1], b = poly[k];
+            points.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        }
+        return points;
+    };
+
     const sampleByLength = (path) => {
+        const poly = flatten(path.getAttribute("d"));
+        if (poly) return resample(poly);
         const length = path.getTotalLength();
         const count = Math.max(2, Math.ceil(length / SPACING) + 1);
         const points = [];
@@ -98,7 +168,13 @@ const handleInteractiveBackground = () => {
         return { path, points, closed: /z\s*$/i.test(d) };
     };
 
-    const lines = svgs.flatMap((svg) => [...svg.querySelectorAll("path[data-move]")].map(sample));
+    // Sampling is slow on long curves (getPointAtLength), so it is done a few paths at a
+    // time while the browser is idle, instead of blocking the page while it loads.
+    // Until a path is ready it simply isn't animated.
+    const pending = svgs.flatMap((svg) => [...svg.querySelectorAll("path[data-move]")]);
+    const lines = [];
+    const whenIdle = window.requestIdleCallback
+        || ((callback) => setTimeout(() => callback({ timeRemaining: () => 8 }), 16));
 
     // Between corners the line is a smooth curve: each point is a control point, and the
     // curve passes through the middle of every pair. Straight stretches stay straight.
@@ -125,7 +201,15 @@ const handleInteractiveBackground = () => {
         }
         line.path.setAttribute("d", line.closed ? `${d}Z` : d);
     };
-    lines.forEach(draw);
+    const prepare = (deadline) => {
+        while (pending.length && deadline.timeRemaining() > 1) {
+            const line = sample(pending.shift());
+            draw(line);
+            lines.push(line);
+        }
+        if (pending.length) whenIdle(prepare);
+    };
+    whenIdle(prepare);
 
     // The pointer in a path's own units, and how many pixels one of them is.
     const localTo = (path, clientX, clientY) => {
