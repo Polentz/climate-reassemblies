@@ -56,10 +56,10 @@ fields:
           - bulletList
           - orderedList
       note:
-        label: Additional note
-        help: Secondary text in the mono font.
+        label: Footnotes
         type: writer
         marks:
+          - bold
           - italic
           - underline
           - link

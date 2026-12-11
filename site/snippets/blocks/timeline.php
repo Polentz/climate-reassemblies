@@ -1,8 +1,10 @@
 <?php /** @var Kirby\Cms\Block $block — milestones along a central line that draws on scroll */ ?>
 <div class="timeline">
-    <?php if ($block->title()->isNotEmpty()): ?>
-        <?= retag($block->title()->value(), 'h2', 'text-style-h2') ?>
-    <?php endif ?>
+    <div class="item-header">
+        <?php if ($block->title()->isNotEmpty()): ?>
+            <h2 class="text-style-h2"><?= $block->title() ?></h2>
+        <?php endif ?>
+    </div>
     <div class="timeline-track">
         <span class="timeline-line" aria-hidden="true"></span>
         <ol class="timeline-list">
@@ -14,7 +16,9 @@
                             <p class="timeline-date"><?= $entry->date()->esc() ?></p>
                         <?php endif ?>
                         <?php if ($entry->note()->isNotEmpty()): ?>
-                            <div class="timeline-note"><?= retag($entry->note()->value(), 'p', 'text-style-mono') ?></div>
+                            <div class="timeline-note text-style-mono">
+                                <?= $entry->note()->kt() ?>
+                            </div>
                         <?php endif ?>
                         <?php if ($entry->end_date()->isNotEmpty()): ?>
                             <p class="timeline-date timeline-date-end"><?= $entry->end_date()->esc() ?></p>

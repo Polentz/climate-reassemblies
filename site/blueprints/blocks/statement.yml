@@ -31,5 +31,15 @@ fields:
     nodes:
       - bulletList
       - orderedList
+  # note:
+  #   label: Footnotes
+  #   type: writer
+  #   marks:
+  #     - bold
+  #     - italic
+  #     - underline
+  #     - link
+  #     - email
+  #     - clear
   collect:
     extends: fields/collect
