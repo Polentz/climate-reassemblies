@@ -1540,6 +1540,9 @@ const handleCircles = () => {
                 buttons.forEach((other) => other.classList.toggle("is-active", other === button));
                 opener = button;
                 if (!panel.open) panel.show();
+                // Bring the whole circle into view, so the panel and the items around it are visible.
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                circle.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
             });
             // The dot is only a mouse shortcut: keyboard and screen readers use the label.
             button.parentElement.querySelector(".circle-item-dot")
