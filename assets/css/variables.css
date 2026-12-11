@@ -51,7 +51,7 @@
 
     /* Breathing room: space between blocks, and between and inside cards. */
     --space-block: clamp(4rem, 10vw, 10rem);
-    --space-inner: var(--space-l);
+    --space-inner: var(--space-m);
 }
 
 .text-style-h2 {

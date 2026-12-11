@@ -5,7 +5,7 @@
     <button class="button nav-button" type="button" data-action="reopen-info"
         aria-label="Show how the Rehearsal Room works" hidden>?</button>
     <?php foreach ($site->children()->listed() as $item): ?>
-        <a class="button nav-button" href="<?= $item->url() ?>" <?= $item->isOpen() ? 'aria-current="page"' : '' ?>
+        <a class="button nav-button<?= $item->isOpen() ? ' is-active' : '' ?>" href="<?= $item->url() ?>" <?= $item->isOpen() ? 'aria-current="page"' : '' ?>
             data-page-link>
             <?= $item->title()->esc() ?>
         </a>

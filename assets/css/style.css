@@ -220,6 +220,16 @@ h1 {
     display: none;
 }
 
+/* The button that is "in use": the current page's nav link, or a page button whose
+   content is open. Inverted so it reads apart from the rest, hovered or not. */
+.nav-button.is-active,
+.nav-button.is-active:hover,
+.nav-button.is-active:focus-visible {
+    --icon-color: var(--color-white);
+    color: var(--color-white);
+    background: var(--color-black);
+}
+
 #info-button {
     display: flex;
     align-items: center;
@@ -1413,54 +1423,50 @@ main {
     height: 0;
 }
 
-.circle-item:has(.circle-item-dot:hover, .circle-item-dot:focus-visible, .circle-item-dot.is-active) {
+.circle-item:has(.circle-item-label:hover, .circle-item-label:focus-visible, .circle-item-label.is-active) {
     z-index: 1;
 }
 
+/* The dot marks the item's place on the ring; the label beside it is the button. */
 .circle-item-dot {
     position: absolute;
     top: 0;
     left: 0;
     width: .9rem;
     height: .9rem;
-    padding: 0;
-    color: var(--color-black);
     background: var(--color-black);
-    border: 1px solid var(--color-black);
     border-radius: 50%;
     cursor: pointer;
     transform: translate(-50%, -50%);
     transition:
-        background .3s ease,
-        transform .4s cubic-bezier(.34, 1.56, .64, 1);
+        width .4s cubic-bezier(.34, 1.56, .64, 1),
+        height .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.circle-item-label {
-    position: absolute;
-    top: 50%;
-    right: calc(100% + .6rem);
-    white-space: nowrap;
-    transform: translateY(-50%);
-    transition: font-size .4s cubic-bezier(.22, 1, .36, 1), opacity .4s ease;
-}
-
-.circle-item-dot:hover .circle-item-label,
-.circle-item-dot:focus-visible .circle-item-label {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .15em;
-}
-
-.circle-item-dot.is-active {
+.circle-item:has(.circle-item-label.is-active) .circle-item-dot {
     width: 1.25rem;
     height: 1.25rem;
 }
 
-.circle-item-dot.is-active .circle-item-label {
-    font-size: var(--font-size-large);
+/* Sits left of the dot, vertically centred on it. `translate` is used rather than
+   `transform` so the .button hover lift (which lives on transform) still applies. */
+.circle-item-label {
+    position: absolute;
+    top: 0;
+    right: 1.05rem;
+    translate: 0 -50%;
+    border: 0;
+    color: inherit;
 }
 
-.circle-item-dot:focus-visible {
+/* Items on the left half of the ring put their label on the right of the dot, towards
+   the centre (see circle.php). */
+.circle-item[data-label-side="right"] .circle-item-label {
+    right: auto;
+    left: 1.05rem;
+}
+
+.circle-item-label:focus-visible {
     outline: none;
 }
 
@@ -1553,8 +1559,7 @@ main {
         animation: none;
     }
 
-    .circle-item-dot,
-    .circle-item-label {
+    .circle-item-dot {
         transition-duration: .01ms;
     }
 }

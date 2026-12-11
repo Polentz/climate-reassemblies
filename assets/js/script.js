@@ -914,8 +914,6 @@ const handleFlow = () => {
 
         const lines = new Map();     // each block's undrawn lines, remade on every build
         const started = new WeakMap(); // when each block's lines started drawing in (ms)
-        const circlesInView = new WeakSet();
-        const circlesShown = new WeakSet();
         let scrubs = [];             // the timeline's scroll-driven lines
 
         // Rebuilds the lines when the layout changes, at most once a frame, and has
@@ -959,20 +957,17 @@ const handleFlow = () => {
             return path("M" + points.map((p) => p.join(" ")).join(" L"), length);
         };
 
-        // A circle's items fade in one after another, clockwise from the top, once the
-        // whole circle is on screen and not before its ring has finished drawing.
-        const showDots = (orbit) => {
-            if (circlesShown.has(orbit) || !circlesInView.has(orbit) || !started.has(orbit)) return;
-            circlesShown.add(orbit);
-            const wait = Math.max((started.get(orbit) - performance.now()) / 1000 + DRAW, 0);
-            fadeUp([...orbit.querySelectorAll(".circle-item")], wait, motion(STAGGER));
-        };
-
         // Draws a block's lines in, `delay` seconds from now. A negative delay picks up
         // a drawing that is already under way, partway through.
         const drawIn = (element, delay) => {
-            if (!started.has(element)) started.set(element, performance.now() + delay * 1000);
-            if (element.matches(".circle-orbit")) showDots(element);
+            const first = !started.has(element);
+            if (first) started.set(element, performance.now() + delay * 1000);
+
+            // A circle's items fade in one after another, clockwise from the top, as its
+            // ring starts drawing, without waiting for the ring to finish.
+            if (first && element.matches(".circle-orbit")) {
+                fadeUp([...element.querySelectorAll(".circle-item")], Math.max(delay, 0), motion(STAGGER));
+            }
 
             // Not measured yet: the next build draws it in.
             const parts = lines.get(element);
@@ -1110,13 +1105,9 @@ const handleFlow = () => {
             });
         });
 
-        // Circle items wait, hidden, for the whole circle to be on screen.
-        const orbits = [...content.querySelectorAll(".circle-orbit")];
-        orbits.forEach((orbit) => hide([...orbit.querySelectorAll(".circle-item")]));
-        whenInView(orbits, (batch) => batch.forEach((orbit) => {
-            circlesInView.add(orbit);
-            showDots(orbit);
-        }), when("bottom", 1));
+        // Circle items stay hidden until their ring starts drawing (see drawIn).
+        const dots = [...content.querySelectorAll(".circle-item")];
+        if (dots.length) hide(dots);
 
         build();
 
@@ -1384,7 +1375,8 @@ const handleCircles = () => {
     document.querySelectorAll("[data-circle]").forEach((circle) => {
         const panel = circle.querySelector(".circle-panel");
         const body = panel.querySelector(".circle-panel-body");
-        const buttons = [...circle.querySelectorAll(".circle-item-dot")];
+        const items = [...circle.querySelectorAll(".circle-item")];
+        const buttons = items.map((item) => item.querySelector(".circle-item-label"));
         let opener = null;
 
         const close = () => {
@@ -1403,6 +1395,9 @@ const handleCircles = () => {
                 opener = button;
                 if (!panel.open) panel.show();
             });
+            // The dot is only a mouse shortcut: keyboard and screen readers use the label.
+            button.parentElement.querySelector(".circle-item-dot")
+                .addEventListener("click", () => button.click());
         });
 
         panel.querySelector("[data-action='close']").addEventListener("click", close);
@@ -1414,7 +1409,7 @@ const handleCircles = () => {
         // A click on one of this block's items swaps the content instead (see above).
         document.addEventListener("pointerdown", (event) => {
             if (panel.contains(event.target)) return;
-            if (buttons.some((button) => button.contains(event.target))) return;
+            if (items.some((item) => item.contains(event.target))) return;
             close();
         });
 

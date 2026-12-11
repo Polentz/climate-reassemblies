@@ -9,7 +9,7 @@ fields:
   items:
     label: Items
     help: >
-      Each item is a dot that orbits slowly around the circle, at a random place along it.
+      Each item is a dot on the circle, spread evenly and clockwise from the top in this order.
       Clicking an item opens its text in a panel on the right.
     type: structure
     columns:
