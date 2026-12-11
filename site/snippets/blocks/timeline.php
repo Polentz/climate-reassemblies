@@ -1,5 +1,6 @@
 <?php /** @var Kirby\Cms\Block $block — milestones along a central line that draws on scroll */ ?>
 <div class="timeline">
+    <?php snippet('origin-tag', ['block' => $block]) ?>
     <div class="item-header">
         <?php if ($block->title()->isNotEmpty()): ?>
             <h2 class="text-style-h2"><?= $block->title() ?></h2>

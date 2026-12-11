@@ -5,7 +5,5 @@
             <p class="text-style-label"><?= nl2br($block->source()->esc()) ?></p>
         <?php endif ?>
     </blockquote>
-    <?php if (isCollectable($block)): ?>
-        <?= snippet('collect-button') ?>
-    <?php endif ?>
+    <?php snippet('collect-button', ['block' => $block, 'collect' => isCollectable($block)]) ?>
 </div>

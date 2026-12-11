@@ -340,8 +340,7 @@ h1 {
     flex-direction: column;
     gap: var(--space-m);
     background: var(--color-white);
-    border-radius: 30px;
-    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35);
+    border: solid 1px var(--color-black);
     padding: var(--space-m);
     cursor: move;
     transition:
@@ -351,6 +350,10 @@ h1 {
 
 .collection-item.expanded {
     height: fit-content;
+}
+
+.collection-remove {
+    transform: none;
 }
 
 .close-button {
@@ -897,6 +900,17 @@ main {
 
 .has-flow .grid-item.is-drawn {
     border-color: var(--color-black);
+}
+
+.origin-tag {
+    width: fit-content;
+    grid-column: 1 / -1;
+    /* Right-aligned, on the same side as the Collect control */
+    margin: 0 0 0 auto;
+    color: var(--color-black);
+    padding: .5rem;
+    border: solid 1px var(--color-black);
+    background-color: var(--color-white);
 }
 
 .gallery-grid {

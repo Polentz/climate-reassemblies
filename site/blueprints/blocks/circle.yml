@@ -49,3 +49,5 @@ fields:
           - paragraph
           - bulletList
           - orderedList
+  origin:
+    extends: fields/origin

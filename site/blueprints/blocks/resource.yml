@@ -43,3 +43,5 @@ fields:
     nodes:
       - bulletList
       - orderedList
+  origin:
+    extends: fields/origin

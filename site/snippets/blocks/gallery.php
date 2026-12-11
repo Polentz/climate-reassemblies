@@ -7,6 +7,7 @@ $images = $block->images()->toFiles();
 if ($images->isEmpty()) return;
 ?>
 <div class="gallery-grid">
+    <?php snippet('origin-tag', ['block' => $block]) ?>
     <?php foreach ($images as $image): ?>
     <figure class="gallery-item"<?= collectAttr($image) ?>>
         <img src="<?= $image->thumb(['width' => 1200])->url() ?>" srcset="<?= $image->srcset() ?>"

@@ -20,3 +20,5 @@ fields:
     fields:
       category:
         default: Quotation
+  origin:
+    extends: fields/origin

@@ -20,3 +20,5 @@ fields:
     type: blocks
     fieldsets:
       - card
+  origin:
+    extends: fields/origin

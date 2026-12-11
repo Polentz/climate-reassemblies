@@ -18,7 +18,5 @@
             </div>
         <?php endif ?>
     </div>
-    <?php if (isCollectable($block)): ?>
-        <?= snippet('collect-button') ?>
-    <?php endif ?>
+    <?php snippet('collect-button', ['block' => $block, 'collect' => isCollectable($block)]) ?>
 </div>

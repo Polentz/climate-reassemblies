@@ -43,3 +43,5 @@ fields:
   #     - clear
   collect:
     extends: fields/collect
+  origin:
+    extends: fields/origin

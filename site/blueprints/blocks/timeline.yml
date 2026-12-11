@@ -83,3 +83,5 @@ fields:
       - link
       - email
       - clear
+  origin:
+    extends: fields/origin

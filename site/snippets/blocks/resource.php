@@ -9,7 +9,7 @@ if (!$video) return;
 <div class="gallery-grid list-item"<?= collectAttr($block, true) ?>>
     <div class="list-item-wrapper list-item-preview">
         <?php snippet('video-player', ['video' => $video, 'poster' => $block->poster()->toFile()]) ?>
-        <?php snippet('collect-button') ?>
+        <?php snippet('collect-button', ['block' => $block]) ?>
     </div>
     <div class="list-item-wrapper list-item-content">
         <div class="list-item-header">

@@ -11,3 +11,5 @@ fields:
     multiple: true
     uploads: image
     help: Click an image to edit its caption, alt text and whether it can be collected.
+  origin:
+    extends: fields/origin
