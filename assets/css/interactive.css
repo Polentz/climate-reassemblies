@@ -85,15 +85,14 @@
     color: var(--color-black);
 }
 
-/* The collection fills the room, over the drawing, and scrolls by itself. */
+/* The collection fills the room, over the drawing. */
 #collection.rehearsal-room-collection {
     position: relative;
     z-index: 1;
     min-height: 0;
     margin: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
+    /* A canvas, not a list: cards are placed on it (see script.js), so it never scrolls. */
+    overflow: hidden;
 }
 
 .rehearsal-room-collection::-webkit-scrollbar {
@@ -101,13 +100,41 @@
 }
 
 .rehearsal-room-collection #collection-container {
-    min-height: 100%;
+    position: relative;
+    display: block;
+    height: 100%;
     /* Inside the room's edges, the cards keep clear of the tab and the header. */
     /* On the right, room for the slivers of the cards set aside (see script.js). */
     padding: calc(var(--header-height) + var(--space-xl)) calc(var(--space-xl) + 3rem) var(--space-xl) calc(var(--tab-width) + var(--space-xl));
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-    align-content: start;
+    /* Read by script.js as the spacing between cards it places itself. */
     gap: var(--space-m);
+}
+
+/* Cards sit wherever they were dropped; script.js sets their left and top. The last
+   one in the list is drawn on top, so a card picked up comes to the front. */
+.rehearsal-room-collection .collection-item {
+    position: absolute;
+    width: 18rem;
+    cursor: grab;
+    /* Touch drags the card instead of scrolling the page... */
+    touch-action: none;
+}
+
+/* ...except inside open content, which scrolls. */
+.rehearsal-room-collection .collection-content {
+    touch-action: pan-y;
+}
+
+/* Above everything, an open card included, while it's being moved. */
+.rehearsal-room-collection .collection-item.dragging {
+    cursor: grabbing;
+    z-index: 2;
+}
+
+/* An open card is wider for reading and sits over the others. */
+.rehearsal-room-collection .collection-item.expanded {
+    width: min(48rem, 90%);
+    z-index: 1;
 }
 
 .rehearsal-room-collection .collection-empty {

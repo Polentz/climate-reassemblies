@@ -4,8 +4,8 @@
  * like the other cards: it grows from where it is to fill the window, and its own tab
  * shrinks it back (data-expand, see handleSections() in assets/js/script.js).
  * It never scrolls: the interactive line drawing (snippets/interactive.php) fills it, with
- * the intro box and, beside it, the visitor's collection in a panel that scrolls on its own,
- * filled in the browser by handleCollection().
+ * the intro box and the visitor's collection laid over it as a canvas: cards can be dragged
+ * anywhere and stay where they are dropped. Filled in the browser by handleCollection().
  *
  * @var Kirby\Cms\Site $site
  */

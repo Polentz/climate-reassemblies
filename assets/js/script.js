@@ -204,7 +204,6 @@ const handleSections = () => {
 };
 
 const handleCollection = async () => {
-    const EXCERPT_LENGTH = 300;
     const STORAGE_KEY = "climate-reassemblies.collection";
 
     // A source only exists in the markup of the page that declares it, so an entry names
@@ -276,14 +275,6 @@ const handleCollection = async () => {
     // Collected items carry their source id too, so rule them out of the lookup.
     const sourceOf = (id, doc = document) => doc.querySelector(`[data-id="${CSS.escape(id)}"]:not(.collection-item)`);
 
-    const excerpt = (text, limit = EXCERPT_LENGTH) => {
-        const clean = text.replace(/\s+/g, " ").trim();
-        if (clean.length <= limit) return clean;
-        const cut = clean.slice(0, limit);
-        // Back up to the last space so the excerpt never ends mid-word.
-        return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
-    };
-
     const container = document.querySelector("#collection-container");
     const template = document.querySelector("#collection-item-template");
     if (!container || !template) return;
@@ -292,19 +283,9 @@ const handleCollection = async () => {
 
     const plainText = (el) => el.textContent.replace(/\s+/g, " ").trim();
 
-    // Marks an item's header as the thing you click to reveal the rest of it. The CSS
-    // hangs the pointer cursor and the arrow rotation off aria-expanded, so an item
-    // with nothing to reveal never gets this and stays inert.
-    const enableToggle = (item) => {
-        const toggle = item.querySelector(".interactive-item");
-        toggle.setAttribute("role", "button");
-        toggle.setAttribute("tabindex", "0");
-        toggle.setAttribute("aria-expanded", "false");
-    };
-
-    // A collected text item shows a 500-character excerpt and stashes both versions,
-    // so clicking its header can swap between them. Copy that already fits gets no toggle.
-    const fillText = (source, content, item) => {
+    // A collected text item carries its whole copy; it stays folded away until the
+    // card is expanded.
+    const fillText = (source, content) => {
         const blocks = [...source.querySelectorAll("h3, p, blockquote")]
             .filter((el) => !el.closest(".interactive-item"))
             // A quotation's attribution is a <p> nested in the blockquote. The blockquote
@@ -314,27 +295,12 @@ const handleCollection = async () => {
 
         // Quotes keep their own markup so they still read as quotes in the collection;
         // everything else is flattened to a paragraph.
-        const full = blocks
+        content.innerHTML = blocks
             .map((el) => (el.tagName === "BLOCKQUOTE" ? el.outerHTML : `<p class="text-style-p">${plainText(el)}</p>`))
             .join("");
-
-        const text = blocks.map(plainText).join(" ");
-        if (text.length <= EXCERPT_LENGTH) {
-            content.innerHTML = full;
-            return;
-        }
-
-        const short = `<p class="text-style-p">${excerpt(text)}</p>`;
-        content.innerHTML = short;
-        content.dataset.full = full;
-        content.dataset.excerpt = short;
-
-        enableToggle(item);
     };
 
-    const fillMedia = (source, media, content, item, page) => {
-        enableToggle(item);
-
+    const fillMedia = (source, media, content, page) => {
         const video = media.tagName === "VIDEO";
         const thumbnail = document.createElement(video ? "video" : "img");
         thumbnail.className = "collection-thumbnail";
@@ -422,11 +388,48 @@ const handleCollection = async () => {
         const figcaption = document.createElement("p");
         figcaption.className = "collection-caption text-style-caption";
         figcaption.textContent = caption;
-        figcaption.hidden = true;
         content.append(figcaption);
     };
 
-    const collect = (source, page) => {
+    // In the Rehearsal Room the collection is a free canvas: a card is dropped wherever
+    // it's dragged and stays there. Elsewhere (snippets/collection-section.php) it is a
+    // list, reordered by dragging.
+    const free = Boolean(container.closest(".rehearsal-room-collection"));
+
+    // A card's place is kept as fractions of the canvas, so it scales with the room
+    // (which grows when opened); it is only clamped, never moved, to keep the card in view.
+    const placeCard = (item) => {
+        const width = container.clientWidth || 1;
+        const height = container.clientHeight || 1;
+        const left = Math.min(Number(item.dataset.x) * width, width - item.offsetWidth);
+        const top = Math.min(Number(item.dataset.y) * height, height - item.offsetHeight);
+        item.style.left = `${Math.max(0, left)}px`;
+        item.style.top = `${Math.max(0, top)}px`;
+    };
+
+    // Where a card with no saved place goes: the nth slot of a grid laid inside the
+    // canvas's padding (clear of the tab and the header). Once the grid is full the
+    // slots start over, a little offset, so later cards fan out over the first ones.
+    const slot = (item, n) => {
+        const style = getComputedStyle(container);
+        const width = container.clientWidth || 1;
+        const height = container.clientHeight || 1;
+        const padLeft = parseFloat(style.paddingLeft);
+        const padTop = parseFloat(style.paddingTop);
+        const gap = parseFloat(style.rowGap) || 16;
+        const cellW = item.offsetWidth + gap;
+        const cellH = item.offsetHeight + gap;
+        const cols = Math.max(1, Math.floor((width - padLeft - parseFloat(style.paddingRight) + gap) / cellW));
+        const rows = Math.max(1, Math.floor((height - padTop - parseFloat(style.paddingBottom) + gap) / cellH));
+        const index = n % (cols * rows);
+        const fan = Math.floor(n / (cols * rows)) * 24;
+        return {
+            x: (padLeft + (index % cols) * cellW + fan) / width,
+            y: (padTop + Math.floor(index / cols) * cellH + fan) / height,
+        };
+    };
+
+    const collect = (source, page, saved = null) => {
         const item = template.content.firstElementChild.cloneNode(true);
         const { type = "", category = "" } = source.dataset;
 
@@ -439,17 +442,41 @@ const handleCollection = async () => {
         const content = item.querySelector(".collection-content");
         const media = source.querySelector("img, video");
         if (media) {
-            fillMedia(source, media, content, item, page);
+            fillMedia(source, media, content, page);
         } else {
-            fillText(source, content, item);
+            fillText(source, content);
         };
 
         container.append(item);
+
+        if (free) {
+            item.draggable = false;
+            const cards = container.querySelectorAll(".collection-item").length;
+            const place = Number.isFinite(saved?.x) && Number.isFinite(saved?.y) ? saved : slot(item, cards - 1);
+            item.dataset.x = place.x;
+            item.dataset.y = place.y;
+            placeCard(item);
+        };
+
         return item;
     };
 
     const revealItem = (item) => {
         if (reduced) return;
+
+        // A placed card can't grow out of the flow, and its inline left/top must survive.
+        if (free) {
+            gsap.from(item, {
+                opacity: 0, scale: 0.9, y: 16, duration: 0.45, ease: "power3.out",
+                // The card's own CSS transition on transform would smear the tween.
+                onStart: () => item.classList.add("settling"),
+                onComplete: () => {
+                    item.classList.remove("settling");
+                    gsap.set(item, { clearProps: "opacity,transform" });
+                },
+            });
+            return;
+        }
 
         gsap.timeline({ onComplete: () => gsap.set(item, { clearProps: "all" }) })
             .from(item, {
@@ -466,65 +493,61 @@ const handleCollection = async () => {
                 "-=0.2");
     };
 
-    const growThumbnail = (content, expanded) => {
-        const thumbnail = content.querySelector(".collection-thumbnail");
-        const caption = content.querySelector(".collection-caption");
-
-        if (caption && (expanded || reduced)) caption.hidden = !expanded;
-        if (reduced) return;
-        if (!caption) return;
+    // The card shows only its header until expanded. Expanding widens it at a fixed
+    // height (see .expanded in style.css and interactive.css), its content scrolling
+    // inside; only one card is open at a time.
+    const toggleItem = (item) => {
+        const button = item.querySelector(".collection-expand");
+        const content = item.querySelector(".collection-content");
+        const expanded = !item.classList.contains("expanded");
+        button.setAttribute("aria-expanded", String(expanded));
+        button.querySelector(".collection-expand-label").textContent = expanded ? "Collapse" : "Expand";
 
         if (expanded) {
-            gsap.fromTo(caption,
-                { opacity: 0, y: 10 },
-                { opacity: 1, y: 0, duration: 0.4, delay: 0.25, ease: "power2.out", clearProps: "all" });
+            container.querySelectorAll(".collection-item.expanded").forEach(toggleItem);
+        }
+
+        if (reduced) {
+            item.classList.toggle("expanded", expanded);
+            content.hidden = !expanded;
+            if (free) placeCard(item);
+            return;
+        }
+
+        gsap.killTweensOf([item, content]);
+        if (expanded) {
+            const from = item.offsetHeight;
+            item.classList.add("expanded");
+            content.hidden = false;
+            content.scrollTop = 0;
+            const to = item.offsetHeight;
+            if (free) placeCard(item);
+            gsap.fromTo(item, { height: from },
+                { height: to, duration: 0.5, ease: "power3.out", clearProps: "height" });
+            gsap.fromTo(content, { opacity: 0, y: 12 },
+                { opacity: 1, y: 0, duration: 0.4, delay: 0.15, ease: "power2.out", clearProps: "all" });
         } else {
-            gsap.to(caption, {
+            gsap.to(content, {
                 opacity: 0,
-                y: 10,
-                duration: 0.25,
+                duration: 0.2,
                 ease: "power2.in",
                 onComplete: () => {
-                    caption.hidden = true;
-                    gsap.set(caption, { clearProps: "all" });
+                    const from = item.offsetHeight;
+                    item.classList.remove("expanded");
+                    content.hidden = true;
+                    gsap.set(content, { clearProps: "all" });
+                    const to = item.offsetHeight;
+                    if (free) placeCard(item);
+                    gsap.fromTo(item, { height: from },
+                        { height: to, duration: 0.4, ease: "power3.out", clearProps: "height" });
                 },
             });
-        };
-    };
-
-    const growContent = (content, expanded) => {
-        content.innerHTML = expanded ? content.dataset.full : content.dataset.excerpt;
-        if (reduced) return;
-        gsap.set(content, { height: "auto" });
-    };
-
-    const toggleItem = (item) => {
-        const toggle = item.querySelector(".interactive-item");
-        // Only items that were given a toggle have something to reveal.
-        if (toggle.getAttribute("aria-expanded") === null) return;
-
-        const content = item.querySelector(".collection-content");
-        const expanded = item.classList.toggle("expanded");
-        toggle.setAttribute("aria-expanded", String(expanded));
-
-        if (content.querySelector(".collection-thumbnail")) {
-            growThumbnail(content, expanded);
-        } else {
-            growContent(content, expanded);
         }
     };
 
     container.addEventListener("click", (e) => {
-        const toggle = e.target.closest(".interactive-item");
-        if (toggle) toggleItem(toggle.closest(".collection-item"));
-    });
-
-    container.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        const toggle = e.target.closest(".interactive-item");
-        if (!toggle) return;
-        e.preventDefault(); // Space would otherwise scroll the card.
-        toggleItem(toggle.closest(".collection-item"));
+        const expand = e.target.closest("[data-action='expand']");
+        if (expand) toggleItem(expand.closest(".collection-item"));
     });
 
     const markCollected = (source) => {
@@ -571,7 +594,7 @@ const handleCollection = async () => {
             // Marking the source of a fetched page has no visible effect — nobody is
             // looking at it — but it still guards the same id being restored twice.
             markCollected(source);
-            collect(source, entry.page);
+            collect(source, entry.page, entry);
             return true;
         });
 
@@ -583,8 +606,12 @@ const handleCollection = async () => {
     // Storage holds the running order, so re-read it off the DOM whenever that changes.
     // Every collected item has a card here now, so the DOM is the order, in full.
     const saveOrder = () => {
-        const entries = [...container.children]
-            .map((item) => ({ id: item.dataset.id, page: item.dataset.page }));
+        const entries = [...container.querySelectorAll(".collection-item")]
+            .map((item) => ({
+                id: item.dataset.id,
+                page: item.dataset.page,
+                ...(free && { x: Number(item.dataset.x), y: Number(item.dataset.y) }),
+            }));
 
         orphans.forEach(({ index, entry }) => entries.splice(index, 0, entry));
         writeStore(entries);
@@ -603,6 +630,12 @@ const handleCollection = async () => {
 
         if (reduced) {
             done();
+            return;
+        }
+
+        if (free) {
+            item.classList.add("settling");
+            gsap.to(item, { opacity: 0, scale: 0.9, duration: 0.3, ease: "power2.in", overwrite: true, onComplete: done });
             return;
         }
 
@@ -704,6 +737,61 @@ const handleCollection = async () => {
         dragged = null;
         saveOrder();
     });
+
+    // Free placement (Rehearsal Room only). Pointer events rather than native drag and
+    // drop: the card itself moves under the cursor and stays where it is let go.
+    // A press only becomes a drag past a few pixels, so clicks on the card still work.
+    let moving = null;
+
+    container.addEventListener("pointerdown", (e) => {
+        if (!free || e.button !== 0) return;
+        const item = e.target.closest(".collection-item");
+        if (!item || e.target.closest("button, a, input, video, .video-controls")) return;
+        e.preventDefault(); // No text selection while dragging.
+        moving = { item, x: e.clientX, y: e.clientY, left: item.offsetLeft, top: item.offsetTop, started: false };
+    });
+
+    window.addEventListener("pointermove", (e) => {
+        if (!moving) return;
+        const { item } = moving;
+        const dx = e.clientX - moving.x;
+        const dy = e.clientY - moving.y;
+
+        if (!moving.started) {
+            if (Math.hypot(dx, dy) < 4) return;
+            moving.started = true;
+            item.classList.add("dragging");
+            // Last in the list is drawn on top: the card picked up comes to the front,
+            // and the stacking is saved along with the order.
+            container.append(item);
+        }
+
+        const left = Math.min(Math.max(0, moving.left + dx), container.clientWidth - item.offsetWidth);
+        const top = Math.min(Math.max(0, moving.top + dy), container.clientHeight - item.offsetHeight);
+        item.style.left = `${left}px`;
+        item.style.top = `${top}px`;
+    });
+
+    const drop = () => {
+        if (!moving) return;
+        const { item, started } = moving;
+        moving = null;
+        if (!started) return;
+
+        item.classList.remove("dragging");
+        item.dataset.x = item.offsetLeft / (container.clientWidth || 1);
+        item.dataset.y = item.offsetTop / (container.clientHeight || 1);
+        saveOrder();
+    };
+
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+
+    // The room grows and shrinks (and the window resizes): keep every card in view.
+    if (free) {
+        new ResizeObserver(() => container.querySelectorAll(".collection-item").forEach(placeCard))
+            .observe(container);
+    }
 
     // Collecting is delegated from the page, so any source added later works for free.
     // The asterisk and the "Collect" button are the same gesture — either one collects.
@@ -1209,6 +1297,30 @@ const handleIntroBox = () => {
     };
 
     reopenButtons.forEach((button) => button.addEventListener("click", reopen));
+
+    // Once anything is collected the instructions have done their job: the box steps
+    // aside and only the "?" is left to bring it back. Watching the list catches both
+    // cards restored on load and ones collected later.
+    const container = room.querySelector("#collection-container");
+    const hideBox = () => {
+        if (box.hidden) return;
+        gsap.killTweensOf(box);
+        box.hidden = true;
+        gsap.set(box, { clearProps: "opacity" });
+        updateReopen();
+    };
+    if (container) {
+        // Count rather than look at added nodes: reordering a card by dragging
+        // re-inserts it, which isn't a new card.
+        const count = () => container.querySelectorAll(".collection-item").length;
+        let cards = count();
+        if (cards) hideBox();
+        new MutationObserver(() => {
+            const now = count();
+            if (now > cards) hideBox();
+            cards = now;
+        }).observe(container, { childList: true });
+    }
 
     document.addEventListener("sectionchange", updateReopen);
 };
