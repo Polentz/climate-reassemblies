@@ -1,6 +1,4 @@
 <?php
-$sections = $page->children()->listed();
-// $sectionCount = max($sections->count(), 1) + 1;
 $sectionCount = 3;
 ?>
 <?php snippet('head') ?>
