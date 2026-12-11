@@ -3,7 +3,6 @@
     :root {
         --header-height: 5.5rem;
         --tab-width: 2.5rem;
-        --font-size-display: clamp(2.5rem, 12vw, 6rem);
     }
 
     .header {

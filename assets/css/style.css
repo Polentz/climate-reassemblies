@@ -206,13 +206,14 @@ h1 {
 }
 
 .nav-button {
-    height: 3rem;
+    /* Sized in em so the pill scales with the nav type. */
+    height: 1.5em;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: 2rem;
+    font-size: var(--font-size-nav);
     line-height: 1.2;
     letter-spacing: 0;
     text-transform: none;
-    padding: .25rem 2rem;
+    padding: .125em 1em;
 }
 
 /* .nav-button sets display, which would otherwise override the hidden attribute. */
@@ -561,7 +562,7 @@ main {
 }
 
 .section-layout-wrapper {
-    padding: calc(var(--header-height) + var(--space-xl)) calc(var(--tab-width) + var(--space-xl));
+    padding: var(--header-height) var(--tab-width);
 }
 
 .section-header {
@@ -651,18 +652,32 @@ main {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto;
-    column-gap: var(--space-2xl);
+    column-gap: var(--space-xl);
     row-gap: var(--space-m);
 }
 
 .item-content-text.text-style-h3 {
-    grid-column: span 4;
+    grid-column: 1 / -1;
     grid-row: 1;
 }
 
+/* The body takes the right half on large screens, and more of the row as the
+   screen narrows, so it never squeezes into a thin column. */
 .item-content-text.text-style-p {
-    grid-column: 3/5;
+    grid-column: 3 / -1;
     grid-row: 2;
+}
+
+@media (max-width: 1440px) {
+    .item-content-text.text-style-p {
+        grid-column: 2 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .item-content-text.text-style-p {
+        grid-column: 1 / -1;
+    }
 }
 
 .item-content-text {
