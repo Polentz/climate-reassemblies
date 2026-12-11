@@ -88,18 +88,18 @@ const handleSections = () => {
                 0.15);
     };
 
-    // Each card is its own scroll container. Once it has scrolled SCROLLED_AFTER
-    // pixels, the card wears `.scrolled` and the CSS fades its tab back in.
-    // A card that can't scroll that far (short or empty) counts as scrolled right
-    // away, so its tab never stays hidden.
-    const SCROLLED_AFTER = 300;
-    const scrollUpdates = sections.map((section) => {
+    // Each card is its own scroll container. Once a card's header has scrolled past
+    // its top edge, the card wears `.scrolled` and the CSS fades its tab back in.
+    sections.forEach((section) => {
+        const header = section.querySelector(".section-header");
+        if (!header) return;
+
         let ticking = false;
         const update = () => {
             ticking = false;
-            const maxScroll = section.scrollHeight - section.clientHeight;
-            const threshold = Math.min(SCROLLED_AFTER, maxScroll);
-            section.classList.toggle("scrolled", section.scrollTop >= threshold);
+            // offsetTop is measured against .section itself, which is the offset parent.
+            const headerBottom = header.offsetTop + header.offsetHeight - 150;
+            section.classList.toggle("scrolled", section.scrollTop >= headerBottom);
         };
 
         section.addEventListener("scroll", () => {
@@ -109,12 +109,7 @@ const handleSections = () => {
         }, { passive: true });
 
         update();
-        return update;
     });
-    // Images arriving or a resize can change how far a card can scroll.
-    const recheckScrolled = () => scrollUpdates.forEach((update) => update());
-    window.addEventListener("load", recheckScrolled);
-    window.addEventListener("resize", recheckScrolled);
 
     // A card marked data-expand (the Rehearsal Room, the last tab) is the deck's "desktop":
     // clicked, it stays at the back, where it is, and grows to fill the window while the
@@ -835,8 +830,8 @@ const handleVideoPlayers = (scope = document) => {
     });
 };
 
-// Lines that draw themselves as the card scrolls: the rules around quotes and the
-// timeline, the timeline's own line and the card borders.
+// Lines that draw themselves as the card scrolls: the rules around quotes, the
+// timeline's own line and the card borders.
 const handleFlow = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const narrow = window.matchMedia("(max-width: 900px)");
@@ -936,8 +931,6 @@ const handleFlow = () => {
                 const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
                 const x = Math.round(box.x + line) + 0.5;
 
-                rule(box, top);
-                rule(box, bottom);
                 stroke([[x, top], [x, bottom]], top, bottom);
             });
 
