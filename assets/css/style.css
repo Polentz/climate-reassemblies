@@ -688,7 +688,7 @@ main {
 
 /* Timeline: two equal columns either side of a central line. */
 .timeline {
-    --timeline-gap: var(--space-2xl);
+    --timeline-gap: var(--space-xl);
     --timeline-dot: 1.25rem;
 }
 

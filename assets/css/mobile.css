@@ -32,4 +32,13 @@
         padding-left: calc(var(--tab-width) + var(--space-m));
         padding-right: var(--space-m);
     }
+
+    /* Resources stack: video on top, text below. */
+    .gallery-grid.list-item {
+        grid-template-columns: 1fr;
+    }
+
+    .list-item-content {
+        grid-column: auto;
+    }
 }

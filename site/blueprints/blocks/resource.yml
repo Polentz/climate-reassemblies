@@ -1,5 +1,5 @@
 name: Resource
-icon: book
+icon: video
 preview: fields
 wysiwyg: true
 fields:
@@ -12,44 +12,16 @@ fields:
     width: 1/2
   subheading:
     label: Subtitle
-    help: e.g. "A text by …" or "Attendees: …"
+    help: 'e.g. "Attendees: …"'
     type: text
-  media:
-    label: Preview
-    type: toggles
-    default: image
-    options:
-      image: Image
-      video: Video
-  image:
-    label: Image
-    type: files
-    query: page.images
-    multiple: false
-    uploads: image
-    width: 1/2
-    when:
-      media: image
-  link:
-    label: Link
-    help: Opens in a new tab when the image is clicked.
-    type: link
-    options:
-      - url
-      - page
-      - file
-    width: 1/2
-    when:
-      media: image
   video:
     label: Video
     type: files
     query: page.videos
     multiple: false
     uploads: video
+    required: true
     width: 1/2
-    when:
-      media: video
   poster:
     label: Poster image
     help: Shown before the video plays.
@@ -58,8 +30,6 @@ fields:
     multiple: false
     uploads: image
     width: 1/2
-    when:
-      media: video
   description:
     label: Description
     type: writer

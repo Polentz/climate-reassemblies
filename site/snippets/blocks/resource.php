@@ -1,24 +1,14 @@
 <?php
 /**
- * @var Kirby\Cms\Block $block — a resource with a video or image preview.
- * Resources are always collectable.
+ * @var Kirby\Cms\Block $block — a video resource: player on the left,
+ * title and description on the right. Resources are always collectable.
  */
-$video  = $block->media()->value() === 'video' ? $block->video()->toFile() : null;
-$image  = $video ? null : $block->image()->toFile();
-$link   = $block->link()->toUrl();
+$video = $block->video()->toFile();
+if (!$video) return;
 ?>
 <div class="gallery-grid list-item"<?= collectAttr($block, true) ?>>
     <div class="list-item-wrapper list-item-preview">
-        <?php if ($video): ?>
         <?php snippet('video-player', ['video' => $video, 'poster' => $block->poster()->toFile()]) ?>
-        <?php elseif ($image): ?>
-        <?php $img = '<img src="' . $image->thumb(['width' => 1200])->url() . '" srcset="' . $image->srcset() . '" sizes="(max-width: 900px) 100vw, 33vw" alt="' . $image->alt()->esc('attr') . '" loading="lazy" decoding="async">' ?>
-        <?php if ($link): ?>
-        <a href="<?= $link ?>" target="_blank" rel="noopener noreferrer"><?= $img ?></a>
-        <?php else: ?>
-        <?= $img ?>
-        <?php endif ?>
-        <?php endif ?>
         <?php snippet('collect-button') ?>
     </div>
     <div class="list-item-wrapper list-item-content">
