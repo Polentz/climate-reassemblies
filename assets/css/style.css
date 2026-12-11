@@ -120,7 +120,7 @@ h1 {
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-nav);
     line-height: 1;
-    letter-spacing: var(--letter-spacing);
+    /* letter-spacing: var(--letter-spacing); */
     transition: color .3s ease;
 }
 
@@ -165,7 +165,7 @@ h1 {
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: 1rem;
     line-height: 1;
-    letter-spacing: var(--letter-spacing);
+    /* letter-spacing: var(--letter-spacing); */
     text-decoration: none;
     background: var(--color-white);
     padding: .5rem var(--space-m);
@@ -521,7 +521,7 @@ main {
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-nav);
     line-height: 1;
-    letter-spacing: var(--letter-spacing);
+    /* letter-spacing: var(--letter-spacing); */
     writing-mode: vertical-rl;
     text-orientation: mixed;
     background: var(--color-white);
@@ -632,9 +632,33 @@ main {
     border-bottom: none;
 }
 
+.item-content {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: var(--space-2xl);
+    row-gap: var(--space-m);
+}
+
+.item-content-text.text-style-h3 {
+    grid-column: span 4;
+    grid-row: 1;
+}
+
+.item-content-text.text-style-p {
+    grid-column: 3/5;
+    grid-row: 2;
+}
+
+.item-content-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
 /* Timeline: two equal columns either side of a central line. */
 .timeline {
-    --timeline-gap: 5rem;
+    --timeline-gap: var(--space-2xl);
     --timeline-dot: .75rem;
 }
 
@@ -834,8 +858,7 @@ main {
 
 /* The SVG draws these rules, so the CSS borders step aside. They keep their
    width, so nothing shifts. */
-.has-flow .flex-column-item:has(> .text-style-quote),
-.has-flow .timeline-track {
+.has-flow .flex-column-item:has(> .text-style-quote) {
     border-color: transparent;
 }
 

@@ -25,7 +25,7 @@ $sectionCount = 3;
         </div>
     </section>
 
-    <section id="info-section" class="section" style="--tab: 1">
+    <section id="outcomes-section" class="section" style="--tab: 1">
         <div class="section-nav-wrapper">
             <h2 class="section-nav-tab" role="tab" tabindex="0">Film and Podcast</h2>
         </div>
@@ -38,7 +38,7 @@ $sectionCount = 3;
             </div>
         </div>
     </section>
-    <?php snippet('rehearsal-room', ['tab' => $sectionCount - 1]) ?>
+    <?php snippet('rehearsal-room') ?>
 </main>
 <?php snippet('footer') ?>
 <?php snippet('foot') ?>

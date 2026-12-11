@@ -5,14 +5,13 @@ wysiwyg: true
 fields:
   title:
     label: Title
-    type: writer
-    marks: false
-    nodes: false
+    type: text
   lead:
     label: Lead text
     help: Shown in large type. Each paragraph becomes its own heading.
     type: writer
     marks:
+      - bold
       - italic
       - underline
       - link
@@ -28,7 +27,6 @@ fields:
       - italic
       - underline
       - link
-      - email
       - clear
     nodes:
       - bulletList

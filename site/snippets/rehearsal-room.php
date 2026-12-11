@@ -10,14 +10,12 @@
  * @var Kirby\Cms\Site $site
  */
 ?>
-<section id="rehearsal-room" class="section rehearsal-room" data-expand style="--tab: <?= $tab ?? 0 ?>">
+<section id="rehearsal-room" class="section rehearsal-room" data-expand style="--tab: 2">
     <div class="section-nav-wrapper">
         <h2 class="section-nav-tab" role="tab" tabindex="0">Rehearsal Room</h2>
     </div>
-
     <div class="rehearsal-room-stage">
         <?php snippet('interactive') ?>
-
         <div id="collection" class="rehearsal-room-collection">
             <ul id="collection-container">
                 <li class="collection-empty">
