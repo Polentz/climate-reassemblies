@@ -61,7 +61,7 @@ strong {
 
     position: fixed;
     top: 1rem;
-    right: 4rem;
+    right: var(--tab-width);
     padding: 1rem 2rem;
     z-index: 1000;
     opacity: 1;
@@ -89,7 +89,7 @@ strong {
 
     position: fixed;
     bottom: 2rem;
-    right: 4rem;
+    right: var(--tab-width);
     display: flex;
     gap: 2rem;
     z-index: 10;
@@ -155,7 +155,7 @@ h1 {
 
 .footer {
     margin-top: auto;
-    padding: 2rem calc(var(--tab-width) + var(--space-xl));
+    padding: 2rem var(--tab-width);
 }
 
 .footer-links {
