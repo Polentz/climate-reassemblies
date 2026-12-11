@@ -1,10 +1,10 @@
 <template id="collection-item-template">
     <li class="collection-item" draggable="true">
         <div class="collection-actions">
-            <button class="collection-button collection-remove text-style-mono" type="button" data-action="remove"
+            <button class="ui-button collection-remove text-style-mono" type="button" data-action="remove"
                 aria-label="Remove from collection">Remove
             </button>
-            <button class="collection-button collection-expand text-style-mono" type="button" data-action="expand"
+            <button class="ui-button collection-expand text-style-mono" type="button" data-action="expand"
                 aria-expanded="false">
                 <span class="collection-expand-label">Expand</span>
             </button>

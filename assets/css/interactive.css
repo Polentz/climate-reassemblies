@@ -71,8 +71,38 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: transparent;
     pointer-events: none;
+}
+
+/* While the room is open (script.js puts .is-revealing on .main), the drawing and the
+   room's tab are inverted: white lines on black. Everything else (cards, intro box,
+   header, nav) keeps its colours. The drawing paints its own background
+   (--interactive-bg, see .interactive-bg), so it turns the room black behind the cards.
+   The colour variables are registered (variables.css), so the swap fades. */
+.rehearsal-room-drawing,
+.rehearsal-room .section-nav-tab {
+    /* Re-read here: text colour set on body is inherited already resolved, so the
+       tab's text would otherwise keep the dark value. */
+    color: var(--color-black);
+    transition:
+        --color-black .6s ease,
+        --color-white .6s ease,
+        transform .3s ease,
+        opacity .3s ease,
+        color .3s ease;
+}
+
+.main.is-revealing .rehearsal-room-drawing,
+.main.is-revealing .rehearsal-room .section-nav-tab {
+    --color-black: #ffffff;
+    --color-white: #1e1e1e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rehearsal-room-drawing,
+    .rehearsal-room .section-nav-tab {
+        transition: none;
+    }
 }
 
 /* In the middle of the room, over the drawing and the collection. */
