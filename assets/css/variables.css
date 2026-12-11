@@ -54,6 +54,80 @@
     --space-inner: var(--space-m);
 }
 
+/* While the Rehearsal Room is open (script.js puts .is-revealing on .main), the room
+   and the header and nav over it are inverted: white lines and content on black. The
+   other cards, set aside at the right edge, keep their colours. Every colour is drawn
+   from these variables, so swapping them on just those elements is enough.
+   Registered as colours so the swap can fade instead of snapping. */
+@property --color-black {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #1e1e1e;
+}
+
+@property --color-white {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ffffff;
+}
+
+@property --color-accent {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #1e1e1e60;
+}
+
+@property --color-button {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ffffff;
+}
+
+@property --icon-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #1e1e1e;
+}
+
+/* body/.section in front for specificity: style.css (loaded later) gives .header and
+   .section transitions of their own, which are folded in here. */
+body .header,
+body .nav,
+.section.rehearsal-room {
+    /* Text colour is otherwise set once on html/body and inherited already resolved,
+       so anything without a colour of its own (the h1, plain text, currentColor in
+       SVGs) would keep the body's dark value. Declaring it here re-reads the variable
+       on these elements, so their descendants follow the swap. */
+    color: var(--color-black);
+    transition:
+        --color-black .6s ease,
+        --color-white .6s ease,
+        --color-accent .6s ease,
+        --color-button .6s ease,
+        --icon-color .6s ease,
+        background .3s ease,
+        color .3s ease,
+        opacity .3s ease;
+}
+
+.main.is-revealing .rehearsal-room,
+:root:has(.main.is-revealing) .header,
+:root:has(.main.is-revealing) .nav {
+    --color-black: #ffffff;
+    --color-white: #1e1e1e;
+    --color-accent: #ffffff60;
+    --color-button: #1e1e1e;
+    --icon-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .header,
+    body .nav,
+    .section.rehearsal-room {
+        transition: none;
+    }
+}
+
 .text-style-h2 {
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: var(--font-size-display);

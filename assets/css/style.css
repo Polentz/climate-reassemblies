@@ -173,6 +173,7 @@ h1 {
     line-height: 1;
     text-decoration: none;
     background: var(--color-white);
+    color: var(--color-black);
     padding: .5rem var(--space-m);
 }
 
