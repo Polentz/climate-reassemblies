@@ -19,9 +19,10 @@
         <div id="collection" class="rehearsal-room-collection">
             <ul id="collection-container">
                 <li class="collection-empty">
-                    <p class="text-style-label">
+                    <button class="text-style-label" type="button" data-action="reopen-info"
+                        aria-label="Show how the Rehearsal Room works">
                         <?= $site->collectionEmpty()->or('Your collection is still empty')->esc() ?>
-                    </p>
+                    </button>
                 </li>
             </ul>
             <?php snippet('collection-template') ?>

@@ -1060,23 +1060,27 @@ const handleInfo = () => {
 };
 
 // The Rehearsal Room's intro box: "Start" fades it out, uncovering the room. Once it's
-// closed, a "?" button in the bottom nav (snippets/header.php) brings it back; that
-// button only shows while the room is open.
+// closed, any [data-action='reopen-info'] button brings it back: the "?" in the bottom nav
+// (snippets/header.php), which only shows while the room is open and the box is closed,
+// and the empty-collection message (snippets/rehearsal-room.php), which is always there.
 const handleIntroBox = () => {
     const room = document.querySelector(".rehearsal-room");
     const box = room?.querySelector(".box-item");
     const start = box?.querySelector("[data-action='start']");
-    const reopen = document.querySelector(".nav [data-action='reopen-intro']");
     if (!start) return;
+
+    const reopenButtons = [...document.querySelectorAll("button[data-action='reopen-info']")];
+    // The nav "?" lives outside the room and is shown/hidden; buttons inside the room aren't.
+    const navReopen = reopenButtons.find((button) => !room.contains(button));
 
     const duration = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.4;
 
     const updateReopen = () => {
-        if (!reopen) return;
+        if (!navReopen) return;
         const show = box.hidden && room.classList.contains("current");
-        if (show === !reopen.hidden) return;
-        reopen.hidden = !show;
-        if (show) gsap.fromTo(reopen, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out" });
+        if (show === !navReopen.hidden) return;
+        navReopen.hidden = !show;
+        if (show) gsap.fromTo(navReopen, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out" });
     };
 
     start.addEventListener("click", () => {
@@ -1092,12 +1096,15 @@ const handleIntroBox = () => {
         });
     });
 
-    reopen?.addEventListener("click", () => {
+    const reopen = () => {
+        if (!box.hidden) return;
         box.hidden = false;
-        reopen.hidden = true;
+        if (navReopen) navReopen.hidden = true;
         gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: duration(), ease: "power2.out", overwrite: true });
         start.focus({ preventScroll: true });
-    });
+    };
+
+    reopenButtons.forEach((button) => button.addEventListener("click", reopen));
 
     document.addEventListener("sectionchange", updateReopen);
 };
