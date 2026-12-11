@@ -18,6 +18,7 @@ $sectionCount = 3;
                 <?php endforeach ?>
             </div>
         </div>
+        <?php snippet('footer') ?>
     </section>
 
     <section id="info-section" class="section" style="--tab: 1">
@@ -27,5 +28,4 @@ $sectionCount = 3;
     </section>
     <?php snippet('rehearsal-room', ['tab' => $sectionCount - 1]) ?>
 </main>
-<?php snippet('footer') ?>
 <?php snippet('foot') ?>

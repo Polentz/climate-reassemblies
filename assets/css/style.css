@@ -61,7 +61,7 @@ strong {
 
     position: fixed;
     top: 1rem;
-    right: .5rem;
+    right: 4rem;
     padding: 1rem 2rem;
     z-index: 1000;
     opacity: 1;
@@ -141,31 +141,36 @@ h1 {
     left: 0;
 }
 
-.footer {
-    position: fixed;
-    bottom: 0;
-    right: 0;
+/* The footer sits inside the first section card, after its content.
+   The card becomes a flex column so the footer is pushed to the bottom
+   even when the content is shorter than the card. */
+.section:has(> .footer) {
     display: flex;
-    justify-content: center;
-    gap: var(--space-m);
-    padding: 1rem calc(var(--tab-width) + var(--space-xl)) 2rem calc(var(--tab-width) * 2 + var(--space-xl));
-    z-index: 1000;
-    background: var(--color-white);
-    border-top: solid 1px var(--color-black);
-    width: 100%;
-    display: none;
+    flex-direction: column;
+}
+
+.section:has(> .footer) .section-layout-wrapper {
+    flex: 1 0 auto;
+}
+
+.footer {
+    margin-top: auto;
+    padding: 2rem calc(var(--tab-width) + var(--space-xl));
+}
+
+.footer-links {
+    display: flex;
+    gap: 1rem;
 }
 
 .nav-button {
     width: fit-content;
-    /* height: 3rem; */
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
     font-size: 1rem;
     line-height: 1;
-    /* letter-spacing: var(--letter-spacing); */
     text-decoration: none;
     background: var(--color-white);
     padding: .5rem var(--space-m);

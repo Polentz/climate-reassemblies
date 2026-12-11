@@ -28,6 +28,7 @@ $sectionCount = max($sections->count(), 1) + 1;
                     </div>
                 </div>
             </div>
+            <?php snippet('footer') ?>
         </section>
     <?php endif ?>
 
@@ -38,5 +39,4 @@ $sectionCount = max($sections->count(), 1) + 1;
     <?php snippet('collection-section', ['tab' => $sectionCount - 1]) ?>
 </main>
 
-<?php snippet('footer') ?>
 <?php snippet('foot') ?>

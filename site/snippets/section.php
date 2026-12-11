@@ -25,4 +25,5 @@
             </div>
         </div>
     </div>
+    <?php if ($current) snippet('footer') ?>
 </section>
