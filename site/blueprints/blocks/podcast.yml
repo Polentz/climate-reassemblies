@@ -1,0 +1,26 @@
+name: Podcast
+icon: headphones
+preview: fields
+wysiwyg: true
+fields:
+  heading:
+    label: Title
+    type: text
+    required: true
+  audio:
+    label: Audio file
+    help: MP3 or M4A play in every browser.
+    type: files
+    query: model.audio
+    multiple: false
+    uploads: audio
+    required: true
+    width: 1/2
+  cover:
+    label: Cover image
+    help: Cropped to a square.
+    type: files
+    query: model.images
+    multiple: false
+    uploads: image
+    width: 1/2

@@ -4,6 +4,7 @@ use Kirby\Cms\App as Kirby;
 use Kirby\Cms\Block;
 use Kirby\Cms\Blocks;
 use Kirby\Cms\File;
+use Kirby\Cms\Site;
 
 Kirby::plugin('climate-reassemblies/site', []);
 
@@ -28,7 +29,8 @@ function collectAttr(Block|File $item, bool $always = false): string
     $id = $item instanceof File ? $item->uuid()->id() : $item->id();
 
     return ' ' . attr([
-        'data-type'     => $item->parent()->title()->value(),
+        // Site-wide content is the "Film and Podcast" tab.
+        'data-type'     => $item->parent() instanceof Site ? 'Film and Podcast' : $item->parent()->title()->value(),
         'data-format'   => itemFormat($item),
         'data-id'       => $id,
     ]);
@@ -43,7 +45,7 @@ function itemFormat(Block|File $item): string
 {
     return match ($item->type()) {
         'image' => 'Image',
-        'audio' => 'Audio',
+        'audio', 'podcast' => 'Audio',
         'video' => 'Video',
         default => 'Text',
     };
@@ -72,7 +74,7 @@ function retag(string $html, string $tag = 'p', ?string $class = null): string
 /**
  * Groups consecutive blocks that share the same wrapper, so the editor
  * can just list blocks in the Panel and the page still gets the
- * flex-column containers the stylesheet expects.
+ * containers the stylesheet expects.
  *
  * @return array<int, array{wrapper: string|null, blocks: Block[]}>
  */
@@ -81,6 +83,7 @@ function groupBlocks(Blocks $blocks): array
     $wrappers = [
         'statement' => 'flex-column',
         'quotation' => 'flex-column',
+        'podcast'   => 'grid columns-3',
     ];
 
     $groups = [];

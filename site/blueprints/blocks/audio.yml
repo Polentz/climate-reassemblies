@@ -11,7 +11,7 @@ fields:
     label: Audio file
     help: MP3 or M4A play in every browser.
     type: files
-    query: page.audio
+    query: model.audio
     multiple: false
     uploads: audio
     required: true

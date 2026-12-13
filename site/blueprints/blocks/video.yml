@@ -17,7 +17,7 @@ fields:
   video:
     label: Video
     type: files
-    query: page.videos
+    query: model.videos
     multiple: false
     uploads: video
     required: true
@@ -26,7 +26,7 @@ fields:
     label: Poster image
     help: Shown before the video plays.
     type: files
-    query: page.images
+    query: model.images
     multiple: false
     uploads: image
     width: 1/2

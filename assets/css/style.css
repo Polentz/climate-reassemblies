@@ -599,6 +599,10 @@ main {
     gap: var(--grid-gap);
 }
 
+.grid.columns-1 {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .grid.columns-2 {
     grid-template-columns: repeat(2, 1fr);
 }
@@ -1886,9 +1890,29 @@ main {
     }
 }
 
-/* A collected row: the card already frames it. */
+/* A collected row, or a podcast card: the card already frames it. */
+.podcast-card .audio-table-row,
 .collection-content .audio-table-row {
     border-bottom: 0;
+}
+
+.podcast-card .audio-main {
+    padding: 0;
+}
+
+/* Covers belong to cards, in the grid or collected, not to table rows. */
+.audio-cover {
+    display: none;
+}
+
+.podcast-card .audio-cover,
+.collection-content .audio-cover {
+    display: block;
+    margin-bottom: var(--space-m);
+}
+
+.audio-cover img {
+    aspect-ratio: 1;
 }
 
 .collection-content .audio-main {

@@ -8,8 +8,14 @@ $audio = $block->audio()->toFile();
 if (!$audio)
     return;
 $title = $block->heading()->esc();
+$cover = $block->cover()->toFile();
 ?>
 <li class="audio-table-row" <?= collectAttr($block, true) ?>>
+    <?php if ($cover): ?>
+        <div class="list-item-preview audio-cover">
+            <img src="<?= $cover->thumb(['width' => 800])->url() ?>" alt="" loading="lazy">
+        </div>
+    <?php endif ?>
     <div class="audio-main">
         <button class="audio-button audio-toggle" type="button" data-action="toggle-play"
             aria-label="Play <?= $block->heading()->esc('attr') ?>">
