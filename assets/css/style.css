@@ -941,33 +941,11 @@ main {
     align-self: start;
     transition: all .3s ease;
     overflow: hidden;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* .gallery-item:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image: url(../../content/info_raster2.jpg);
-    background-size: 800px;
-    opacity: .15;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    z-index: 999;
-} */
-
-.gallery-item:after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-accent);
-    mix-blend-mode: color;
-    pointer-events: none;
+.gallery-item:hover {
+    transform: translate(0, -8px);
 }
 
 .gallery-item img {
@@ -976,7 +954,6 @@ main {
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    filter: grayscale(1);
     transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
@@ -986,7 +963,7 @@ main {
 }
 
 .gallery-item img:hover {
-    transform: scale(1.15);
+    transform: scale(1.05);
 }
 
 .gallery-open {
@@ -1417,7 +1394,7 @@ main {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: var(--space-m);
+    gap: var(--grid-gap);
     margin: 0;
     padding: 0 var(--space-xl) var(--space-m);
     list-style: none;
@@ -1678,6 +1655,7 @@ main {
         transition-duration: .01ms;
     }
 }
+
 /* ------------------------------------------------------------------
    Audio table: one ruled row per file. The row being listened to opens
    a second line with the transport.
@@ -1710,6 +1688,7 @@ main {
 
 .audio-title {
     grid-area: title;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .audio-duration {
@@ -1825,6 +1804,50 @@ main {
 .audio-time {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+/* Hovering a row fills its play button, lifts its title and brings out "Collect". The negative margin
+   lets the circle be taller than the line without moving anything. */
+.audio-toggle {
+    width: 2rem;
+    height: 2rem;
+    margin-block: -.25rem;
+    border-radius: 999px;
+    transition: background-color .3s ease, color .3s ease;
+}
+
+@media (hover: hover) {
+    .audio-table-row:hover .audio-toggle:not(:disabled) {
+        color: var(--color-white);
+        background: var(--color-black);
+    }
+
+    .audio-table-row:hover .interactive-button {
+        --button-shift: 0rem;
+        max-width: 12rem;
+        padding: .5rem 1rem;
+        opacity: 1;
+        filter: none;
+        background: var(--color-white);
+        pointer-events: auto;
+    }
+
+    /* The same lift, and the same springy ease, as .button. */
+    .audio-table-row:hover .audio-title {
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .audio-toggle,
+    .audio-title {
+        transition: none;
+    }
+
+    .audio-table-row:hover .audio-title {
+        transform: none;
+    }
 }
 
 /* Narrow: the title sits beside the button, the rest runs underneath. */
