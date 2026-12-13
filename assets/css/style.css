@@ -1005,8 +1005,8 @@ main {
         grid-column: span 2;
     }
 
-    .gallery-grid:not(.list-item)>.gallery-item:nth-of-type(n+5) {
-        grid-column: span 2;
+    .gallery-grid:not(.list-item)>.gallery-item:nth-of-type(n+7) {
+        grid-column: span 1;
     }
 }
 
