@@ -936,6 +936,21 @@ const handleVideoPlayers = (scope = document) => {
         window.addEventListener("pointerup", () => { scrubbing = false; });
 
         video.addEventListener("play", syncPlay);
+        // One video at a time: starting one pauses any other player.
+        video.addEventListener("play", () => {
+            document.querySelectorAll(".video-player video").forEach((other) => {
+                if (other !== video) other.pause();
+            });
+        });
+        // The video card last started is the one showing its description: it stays
+        // through a pause, and closes when any other video starts.
+        video.addEventListener("play", () => {
+            const card = player.closest(".video-card");
+            document.querySelectorAll(".video-card.is-active").forEach((other) => {
+                if (other !== card) other.classList.remove("is-active");
+            });
+            card?.classList.add("is-active");
+        });
         video.addEventListener("pause", syncPlay);
         video.addEventListener("volumechange", syncMute);
         video.addEventListener("timeupdate", syncTime);
@@ -966,7 +981,7 @@ const handleFlow = () => {
 
     // What fades in as it comes into view. Cards keep their box, whose border
     // is drawn, and fade in what is inside.
-    const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, .list-item, "
+    const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, "
         + ".timeline > .text-style-h2, .timeline-row, .timeline-footer, "
         + ".media-gallery > .text-style-h2, .media-gallery-item, .circle > .item-header";
 

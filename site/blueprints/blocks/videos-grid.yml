@@ -1,0 +1,12 @@
+name: Videos grid
+icon: video
+preview: fields
+wysiwyg: true
+fields:
+  videos:
+    label: Videos
+    type: blocks
+    fieldsets:
+      - video
+  origin:
+    extends: fields/origin
