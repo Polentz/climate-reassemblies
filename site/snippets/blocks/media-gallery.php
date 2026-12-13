@@ -82,7 +82,8 @@ $close = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" aria-hidde
         </div>
         <ol class="media-lightbox-track">
             <?php foreach ($items as $i => ['item' => $item, 'video' => $video, 'image' => $image, 'poster' => $poster]): ?>
-                <li class="media-lightbox-slide">
+                <?php $file = $video ?? $image ?>
+                <li class="media-lightbox-slide" <?= collectAttr($file) ?>>
                     <?php if ($video): ?>
                         <?php snippet('video-player', ['video' => $video, 'poster' => $poster]) ?>
                     <?php else: ?>
@@ -92,8 +93,10 @@ $close = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" aria-hidde
                     <?php endif ?>
                     <p class="media-lightbox-caption text-style-caption">
                         <span class="text-style-label"><?= $i + 1 ?></span>
-                        <?= $item->title()->esc() ?>
+                        <span data-caption><?= $item->title()->esc() ?></span>
                     </p>
+                    <?php if (isCollectable($file))
+                        snippet('collect-button') ?>
                 </li>
             <?php endforeach ?>
         </ol>

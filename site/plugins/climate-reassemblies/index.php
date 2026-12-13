@@ -12,7 +12,7 @@ Kirby::plugin('climate-reassemblies/site', []);
  * "Collect & ReAssemble" feature (assets/js/script.js).
  *
  * - data-type:     the section the item lives in, e.g. "UK Assemblies"
- * - data-category: e.g. "Quotation", "Article", "Tool"
+ * - data-format:   "Text", "Image", "Audio" or "Video", see itemFormat()
  * - data-id:       a stable id, so a collection saved in the browser
  *                  survives edits to the content
  *
@@ -29,9 +29,24 @@ function collectAttr(Block|File $item, bool $always = false): string
 
     return ' ' . attr([
         'data-type'     => $item->parent()->title()->value(),
-        'data-category' => $item->category()->value() ?: null,
+        'data-format'   => itemFormat($item),
         'data-id'       => $id,
     ]);
+}
+
+/**
+ * The kind of item shown on a collected card, worked out from the block or
+ * file type, so editors don't have to fill it in. Anything that isn't an
+ * image, audio or video is text.
+ */
+function itemFormat(Block|File $item): string
+{
+    return match ($item->type()) {
+        'image' => 'Image',
+        'audio' => 'Audio',
+        'video' => 'Video',
+        default => 'Text',
+    };
 }
 
 /**

@@ -49,5 +49,9 @@ fields:
           - paragraph
           - bulletList
           - orderedList
+  collect:
+    extends: fields/collect
+    fields:
+      category: false
   origin:
     extends: fields/origin

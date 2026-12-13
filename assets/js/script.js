@@ -412,7 +412,7 @@ const handleCollection = async () => {
             content.append(thumbnail);
         };
 
-        const caption = source.querySelector("figcaption")?.textContent.trim();
+        const caption = source.querySelector("figcaption, [data-caption]")?.textContent.trim();
         if (!caption) return;
 
         const figcaption = document.createElement("p");
@@ -421,11 +421,40 @@ const handleCollection = async () => {
         content.append(figcaption);
     };
 
+    // A circle's texts wait in <template>s until clicked, so fillText can't see them.
+    const fillCircle = (source, content) => {
+        const title = source.querySelector(".circle-title h2")?.cloneNode(true);
+        if (title) content.append(title);
+
+        source.querySelectorAll(".circle-item template").forEach((template) => {
+            const article = document.importNode(template.content, true).querySelector("article");
+            // The ids belong to the panel; a copy here would duplicate them.
+            article.removeAttribute("aria-labelledby");
+            article.querySelector("h3")?.removeAttribute("id");
+            content.append(article);
+        });
+    };
+
+    // Timeline rows are copied in reading order: date, text, footnote.
+    const fillTimeline = (source, content) => {
+        const parts = source.querySelectorAll(
+            ".item-header h2, .timeline-date:not(.timeline-date-end), .timeline-text, "
+            + ".timeline-date-end, .timeline-note, .timeline-footer");
+
+        parts.forEach((part) => {
+            const copy = document.createElement("div");
+            copy.className = part.matches("h2") ? "text-style-h3"
+                : part.matches(".timeline-note") ? "text-style-mono" : "text-style-p";
+            copy.innerHTML = part.innerHTML;
+            content.append(copy);
+        });
+    };
+
     // A collected audio row is a copy of the row itself, player and all, put back to
     // its untouched state: the source may be playing, or not yet faded in.
     const fillAudio = (source, content, page) => {
         const row = document.importNode(source, true);
-        ["data-id", "data-type", "data-category", "data-collected", "data-player-ready", "style"]
+        ["data-id", "data-type", "data-format", "data-collected", "data-player-ready", "style"]
             .forEach((name) => row.removeAttribute(name));
         row.classList.remove("is-active", "is-playing", "is-muted", "has-error");
         row.querySelector(".interactive-item")?.remove();
@@ -485,18 +514,22 @@ const handleCollection = async () => {
 
     const collect = (source, page, saved = null) => {
         const item = template.content.firstElementChild.cloneNode(true);
-        const { type = "", category = "" } = source.dataset;
+        const { type = "", format = "" } = source.dataset;
 
         item.dataset.id = source.dataset.id;
         item.dataset.page = page;
         item.dataset.type = type;
-        // item.querySelector("[data-label='category']").textContent = category;
+        item.querySelector("[data-label='format']").textContent = format;
         item.querySelector("[data-label='type']").textContent = type;
 
         const content = item.querySelector(".collection-content");
         const media = source.querySelector("img, video");
         if (source.matches(".audio-table-row")) {
             fillAudio(source, content, page);
+        } else if (source.matches(".circle")) {
+            fillCircle(source, content);
+        } else if (source.matches(".timeline")) {
+            fillTimeline(source, content);
         } else if (media) {
             fillMedia(source, media, content, page);
         } else {
@@ -606,7 +639,11 @@ const handleCollection = async () => {
         if (expand) toggleItem(expand.closest(".collection-item"));
     });
 
-    const markCollected = (source) => {
+    const copiesOf = (id, doc) => doc.querySelectorAll(`[data-id="${CSS.escape(id)}"]:not(.collection-item)`);
+
+    const markCollected = (source) => copiesOf(source.dataset.id, source.ownerDocument).forEach(markOne);
+
+    const markOne = (source) => {
         source.dataset.collected = "true";
         const button = source.querySelector("[data-action='add-to-collection']");
         if (button) button.textContent = "Collected";
@@ -615,10 +652,9 @@ const handleCollection = async () => {
     };
 
     // Hand the source back: its asterisk can collect it again.
-    const releaseSource = (id) => {
-        const source = sourceOf(id);
-        if (!source) return;
+    const releaseSource = (id) => copiesOf(id, document).forEach(releaseOne);
 
+    const releaseOne = (source) => {
         delete source.dataset.collected;
         const button = source.querySelector("[data-action='add-to-collection']");
         if (button) button.textContent = "Collect";

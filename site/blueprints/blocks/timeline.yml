@@ -83,5 +83,9 @@ fields:
       - link
       - email
       - clear
+  collect:
+    extends: fields/collect
+    fields:
+      category: false
   origin:
     extends: fields/origin

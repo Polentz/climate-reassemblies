@@ -62,8 +62,8 @@
 <div class="box-item">
     <div class="box-item-text">
         <h3 class="text-style-h3">
-            Here we explain how the interactive platform works: navigate through pages, learn from the climate
-            assemblies, collect material, bring it with you.</h3>
+            Here we explain how the interactive platform works: Browse through the pages, learn from the climate
+            assemblies, and gather materials.</h3>
         <p class="text-style-p">
             This is your Rehearsal Room, where you can collect and reassemble items from across the platform to create
             your own journey through the Climate ReAssemblies stories, tools, and resources.
