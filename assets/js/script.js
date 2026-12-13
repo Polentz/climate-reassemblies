@@ -466,7 +466,7 @@ const handleCollection = async () => {
         item.dataset.id = source.dataset.id;
         item.dataset.page = page;
         item.dataset.type = type;
-        item.querySelector("[data-label='category']").textContent = category;
+        // item.querySelector("[data-label='category']").textContent = category;
         item.querySelector("[data-label='type']").textContent = type;
 
         const content = item.querySelector(".collection-content");
@@ -838,6 +838,14 @@ const handleCollection = async () => {
         saveOrder();
     });
 };
+
+// A click anywhere outside an open video card closes its description. Caught on the way
+// down, so nothing that stops the click from bubbling can keep the card open.
+document.addEventListener("click", (e) => {
+    document.querySelectorAll(".video-card.is-active").forEach((card) => {
+        if (!card.contains(e.target)) card.classList.remove("is-active");
+    });
+}, true);
 
 // `scope` lets a single, freshly-built player (e.g. a collected card) be wired up
 // on its own, rather than only the ones present on the page at load.

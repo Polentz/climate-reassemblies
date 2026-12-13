@@ -1086,7 +1086,8 @@ main {
 }
 
 /* Video cards: the description shows once its video starts, until
-   another one does (script.js sets .is-active). */
+   another one does or there is a click
+   outside the card (script.js sets .is-active). */
 .video-card .list-item-description {
     display: none;
 }
