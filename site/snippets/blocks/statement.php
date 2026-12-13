@@ -2,7 +2,7 @@
     <?php if ($block->title()->isNotEmpty()): ?>
         <div class="item-header">
             <?php if ($block->title()->isNotEmpty()): ?>
-                <h2 class="text-style-h2"><?= $block->title() ?></h2>
+                <h2 class="text-style-title"><?= $block->title() ?></h2>
             <?php endif ?>
         </div>
     <?php endif ?>

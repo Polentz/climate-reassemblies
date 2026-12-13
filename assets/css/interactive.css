@@ -47,6 +47,13 @@
     cursor: alias;
 }
 
+/* Inside the open room the pointer is the collect icon (white, outlined in black, so it
+   reads on both the drawing and the cards), centred on the mouse position. Things with
+   their own cursor (buttons, the tab, draggable cards) keep it. */
+.main.is-revealing .rehearsal-room {
+    cursor: url("../icons/cursor-collect.svg") 15 15, auto;
+}
+
 /* While the room is open, the other cards wait as slivers at the right edge;
    a click on one brings them back. */
 .main.is-revealing .section:not(.rehearsal-room),
@@ -99,6 +106,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .rehearsal-room-drawing,
     .rehearsal-room .section-nav-tab {
         transition: none;
@@ -112,7 +120,9 @@
     left: 50%;
     z-index: 2;
     transform: translate(-50%, -50%);
-    color: var(--color-black);
+    color: var(--color-white);
+    background-color: var(--color-black);
+    border: solid 1px var(--color-white);
 }
 
 /* The collection fills the room, over the drawing. */
@@ -173,6 +183,10 @@
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
+}
+
+.collection-empty .text-style-label {
+    color: var(--color-white);
 }
 
 @media (max-width: 700px) {

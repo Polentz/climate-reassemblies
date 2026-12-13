@@ -25,6 +25,8 @@
     /* Type scale */
     --font-size-display: clamp(2.75rem, 1.72rem + 4.4vw, 7rem);
     /* ~5.7rem */
+    --font-size-title: clamp(1.75rem, 1.33rem + 1.81vw, 3.5rem);
+    /* ~2.96rem */
     --font-size-large: clamp(1.25rem, 1.07rem + 0.78vw, 2rem);
     /* ~1.77rem */
     --font-size-body: clamp(1rem, 0.94rem + 0.26vw, 1.25rem);
@@ -51,7 +53,7 @@
     /* Breathing room: space between blocks, and between and inside cards. */
     --space-block: clamp(4rem, 2.54rem + 6.21vw, 10rem);
     /* ~8.1rem */
-    --space-inner: var(--space-m);
+    --space-inner: 1rem;
 }
 
 /* Black and white are registered as colours so that, where they are swapped
@@ -89,6 +91,12 @@
     font-style: normal;
     font-size: var(--font-size-body);
     line-height: 1.5;
+}
+
+.text-style-title {
+    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-title);
+    line-height: 1.2;
 }
 
 .text-style-quote {
