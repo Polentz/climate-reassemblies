@@ -54,6 +54,7 @@
     --space-block: clamp(4rem, 2.54rem + 6.21vw, 10rem);
     /* ~8.1rem */
     --space-inner: 1rem;
+    --grid-gap: 12px;
 }
 
 /* Black and white are registered as colours so that, where they are swapped

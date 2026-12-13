@@ -18,10 +18,7 @@ if ($images->isEmpty())
                     sizes="(max-width: 900px) 100vw, <?= $i < 4 ? '25vw' : '17vw' ?>"
                     alt="<?= $image->alt()->esc('attr') ?>" loading="lazy" decoding="async">
             </button>
-            <figcaption class="text-style-caption" hidden><?= $image->caption()->esc() ?></figcaption>
-            <?php if (isCollectable($image))
-                snippet('collect-button') ?>
-            </figure>
+        </figure>
     <?php endforeach ?>
 
     <dialog class="media-lightbox gallery-lightbox" aria-label="Image gallery">
@@ -29,9 +26,9 @@ if ($images->isEmpty())
             <div class="media-lightbox-nav">
                 <button class="button nav-button" type="button" data-action="prev" aria-label="Previous">&larr;</button>
                 <button class="button nav-button" type="button" data-action="next" aria-label="Next">&rarr;</button>
-                <button class="ui-button text-style-mono" type="button" data-action="close"
-                    aria-label="Close gallery">Close</button>
             </div>
+            <button class="ui-button text-style-mono" type="button" data-action="close"
+                aria-label="Close gallery">Close</button>
         </div>
         <ol class="media-lightbox-track">
             <?php foreach ($images as $image): ?>
@@ -42,7 +39,9 @@ if ($images->isEmpty())
                     <?php if ($image->caption()->isNotEmpty()): ?>
                         <p class="media-lightbox-caption text-style-caption"><?= $image->caption()->esc() ?></p>
                     <?php endif ?>
-                </li>
+                    <?php if (isCollectable($image))
+                        snippet('collect-button') ?>
+                    </li>
             <?php endforeach ?>
         </ol>
     </dialog>

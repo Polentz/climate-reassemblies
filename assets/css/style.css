@@ -596,7 +596,7 @@ main {
 .grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-xl);
+    gap: var(--grid-gap);
 }
 
 .grid.columns-2 {
@@ -931,7 +931,7 @@ main {
 .gallery-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-xl);
+    gap: var(--grid-gap);
 }
 
 .gallery-item {
@@ -943,12 +943,40 @@ main {
     overflow: hidden;
 }
 
+/* .gallery-item:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url(../../content/info_raster2.jpg);
+    background-size: 800px;
+    opacity: .15;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 999;
+} */
+
+.gallery-item:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-accent);
+    mix-blend-mode: color;
+    pointer-events: none;
+}
+
 .gallery-item img {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+    filter: grayscale(1);
     transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
@@ -957,8 +985,8 @@ main {
     aspect-ratio: 3 / 4;
 }
 
-.gallery-item figcaption {
-    display: none;
+.gallery-item img:hover {
+    transform: scale(1.15);
 }
 
 .gallery-open {
@@ -967,13 +995,13 @@ main {
     padding: 0;
     border: 0;
     background: none;
-    cursor: zoom-in;
+    cursor: pointer;
 }
 
 /* No counter here, so the controls stay on the right. */
-.gallery-lightbox .media-lightbox-bar {
+/* .gallery-lightbox .media-lightbox-bar {
     justify-content: flex-end;
-}
+} */
 
 /* Extra room under the image for its caption, which wraps to the image's width. */
 .gallery-lightbox .media-lightbox-track {
@@ -1382,10 +1410,6 @@ main {
     gap: .75rem;
 }
 
-.media-lightbox-nav .close-button {
-    margin-left: var(--space-m);
-}
-
 .media-lightbox-track {
     --slide-height: calc(var(--doc-height) - 12rem);
     flex: 1;
@@ -1398,17 +1422,23 @@ main {
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
+    /* scroll-snap-type: x mandatory; */
     scroll-padding-inline: var(--space-xl);
-    scrollbar-width: thin;
 }
 
 .media-lightbox-slide {
+    position: relative;
     flex: none;
     display: flex;
     flex-direction: column;
     gap: .75rem;
     scroll-snap-align: center;
+}
+
+.media-lightbox-slide .interactive-item {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
 }
 
 .media-lightbox-slide>img {
