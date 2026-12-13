@@ -1678,3 +1678,212 @@ main {
         transition-duration: .01ms;
     }
 }
+/* ------------------------------------------------------------------
+   Audio table: one ruled row per file. The row being listened to opens
+   a second line with the transport.
+------------------------------------------------------------------ */
+.audio-table {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.audio-table-row {
+    border-bottom: 1px solid var(--color-black);
+}
+
+.audio-main {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 4rem 11rem;
+    grid-template-areas: "toggle title duration collect";
+    align-items: baseline;
+    column-gap: var(--space-inner);
+    padding: 1rem 0;
+    cursor: pointer;
+}
+
+.audio-toggle {
+    grid-area: toggle;
+    align-self: start;
+}
+
+.audio-title {
+    grid-area: title;
+}
+
+.audio-duration {
+    grid-area: duration;
+    letter-spacing: 1px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The column has room for the button to open into, so nothing beside it moves.
+   The negative margin keeps the pill from making the row taller. */
+.audio-main .interactive-item {
+    grid-area: collect;
+    align-self: start;
+    justify-self: end;
+    margin-block: -.4rem;
+    cursor: default;
+}
+
+.audio-main .interactive-icon {
+    padding: 0 .5rem;
+}
+
+.audio-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 1.5rem;
+    color: var(--color-black);
+    cursor: pointer;
+}
+
+.audio-button:focus-visible,
+.audio-scrub:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+}
+
+.audio-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.audio-icon-pause,
+.audio-icon-muted,
+.audio-table-row.is-playing .audio-icon-play,
+.audio-table-row.is-muted .audio-icon-sound {
+    display: none;
+}
+
+.audio-table-row.is-playing .audio-icon-pause,
+.audio-table-row.is-muted .audio-icon-muted {
+    display: block;
+}
+
+/* 0fr to 1fr lets the line open to its own height; hidden keeps it out of the tab order. */
+.audio-transport {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .3s ease, visibility .3s;
+}
+
+.audio-table-row.is-active .audio-transport {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.audio-transport-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.audio-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inner);
+    padding: .25rem 0 1rem;
+}
+
+.audio-scrub {
+    --audio-progress: 0%;
+    flex: 1;
+    min-width: 0;
+    height: 2px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background: linear-gradient(to right,
+            var(--color-black) var(--audio-progress),
+            var(--color-accent) var(--audio-progress));
+}
+
+.audio-scrub::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: .75rem;
+    height: .75rem;
+    border-radius: 999px;
+    background: var(--color-black);
+}
+
+.audio-scrub::-moz-range-thumb {
+    width: .75rem;
+    height: .75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-black);
+}
+
+.audio-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Narrow: the title sits beside the button, the rest runs underneath. */
+@container (max-width: 700px) {
+    .audio-main {
+        grid-template-columns: 2rem minmax(0, 1fr);
+        grid-template-areas:
+            "toggle title"
+            ". duration"
+            ". collect";
+        column-gap: .75rem;
+        row-gap: .25rem;
+    }
+
+    .audio-duration {
+        text-align: left;
+    }
+
+    .audio-controls {
+        flex-wrap: wrap;
+        gap: .25rem;
+    }
+
+    .audio-controls .audio-button {
+        min-width: 1.75rem;
+    }
+
+    .audio-time {
+        margin: 0 auto;
+    }
+
+    .audio-scrub {
+        order: -1;
+        flex-basis: 100%;
+        margin: .5rem 0;
+    }
+}
+
+/* A collected row: the card already frames it. */
+.collection-content .audio-table-row {
+    border-bottom: 0;
+}
+
+.collection-content .audio-main {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-areas:
+        "toggle title"
+        ". duration";
+    column-gap: .75rem;
+    row-gap: .25rem;
+    padding-top: 0;
+}
+
+.collection-content .audio-duration {
+    text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audio-transport {
+        transition: none;
+    }
+}

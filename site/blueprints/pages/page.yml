@@ -20,6 +20,7 @@ columns:
           - media-gallery
           - timeline
           - circle
+          - audio-table
           - videos-grid
   sidebar:
     width: 1/3
@@ -34,4 +35,9 @@ columns:
         label: Videos
         type: files
         template: video
+        layout: list
+      audio:
+        label: Audio
+        type: files
+        template: audio
         layout: list

@@ -45,6 +45,7 @@ columns:
           - gallery
           - timeline
           - circle
+          - audio-table
   sidebar:
     width: 1/3
     sections:

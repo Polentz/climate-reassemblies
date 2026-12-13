@@ -421,6 +421,30 @@ const handleCollection = async () => {
         content.append(figcaption);
     };
 
+    // A collected audio row is a copy of the row itself, player and all, put back to
+    // its untouched state: the source may be playing, or not yet faded in.
+    const fillAudio = (source, content, page) => {
+        const row = document.importNode(source, true);
+        ["data-id", "data-type", "data-category", "data-collected", "data-player-ready", "style"]
+            .forEach((name) => row.removeAttribute(name));
+        row.classList.remove("is-active", "is-playing", "is-muted", "has-error");
+        row.querySelector(".interactive-item")?.remove();
+        row.querySelector("[data-action='toggle-play']").disabled = false;
+        row.querySelector(".audio-duration").textContent = "";
+
+        const audio = row.querySelector("audio");
+        audio.setAttribute("src", new URL(audio.getAttribute("src"), new URL(page, location.href)).href);
+
+        const table = document.createElement("div");
+        table.className = "audio-table";
+        const list = document.createElement("ul");
+        list.className = "audio-table-list";
+        list.append(row);
+        table.append(list);
+        content.append(table);
+        handleAudioTables(table);
+    };
+
     // In the Rehearsal Room the collection is a free canvas: a card is dropped wherever
     // it's dragged and stays there. Elsewhere (snippets/collection-section.php) it is a
     // list, reordered by dragging.
@@ -471,7 +495,9 @@ const handleCollection = async () => {
 
         const content = item.querySelector(".collection-content");
         const media = source.querySelector("img, video");
-        if (media) {
+        if (source.matches(".audio-table-row")) {
+            fillAudio(source, content, page);
+        } else if (media) {
             fillMedia(source, media, content, page);
         } else {
             fillText(source, content);
@@ -776,7 +802,7 @@ const handleCollection = async () => {
     container.addEventListener("pointerdown", (e) => {
         if (!free || e.button !== 0) return;
         const item = e.target.closest(".collection-item");
-        if (!item || e.target.closest("button, a, input, video, .video-controls")) return;
+        if (!item || e.target.closest("button, a, input, video, .video-controls, .audio-table-row")) return;
         e.preventDefault(); // No text selection while dragging.
         moving = { item, x: e.clientX, y: e.clientY, left: item.offsetLeft, top: item.offsetTop, started: false };
     });
@@ -847,6 +873,25 @@ document.addEventListener("click", (e) => {
     });
 }, true);
 
+// Playback times, as m:ss or h:mm:ss.
+const clock = (seconds) => {
+    // Duration is NaN until the browser has read the file's metadata.
+    if (!Number.isFinite(seconds)) return "0:00";
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = String(Math.floor(seconds % 60)).padStart(2, "0");
+    return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+};
+
+// Everything that plays with a player of its own. Starting one pauses the others.
+const PLAYABLE = ".video-player video, .audio-table-row audio";
+
+const pauseOthers = (current) => {
+    document.querySelectorAll(PLAYABLE).forEach((other) => {
+        if (other !== current) other.pause();
+    });
+};
+
 // `scope` lets a single, freshly-built player (e.g. a collected card) be wired up
 // on its own, rather than only the ones present on the page at load.
 const handleVideoPlayers = (scope = document) => {
@@ -854,14 +899,6 @@ const handleVideoPlayers = (scope = document) => {
         ? [scope]
         : [...scope.querySelectorAll(".video-player")];
     if (!players.length) return;
-
-    const clock = (seconds) => {
-        // Duration is NaN until the browser has read the file's metadata.
-        if (!Number.isFinite(seconds)) return "0:00";
-        const minutes = Math.floor(seconds / 60);
-        const rest = Math.floor(seconds % 60);
-        return `${minutes}:${String(rest).padStart(2, "0")}`;
-    };
 
     players.forEach((player) => {
         // A player only ever gets its listeners once, so re-running over the whole
@@ -944,12 +981,8 @@ const handleVideoPlayers = (scope = document) => {
         window.addEventListener("pointerup", () => { scrubbing = false; });
 
         video.addEventListener("play", syncPlay);
-        // One video at a time: starting one pauses any other player.
-        video.addEventListener("play", () => {
-            document.querySelectorAll(".video-player video").forEach((other) => {
-                if (other !== video) other.pause();
-            });
-        });
+        // One at a time: starting a video pauses any other video or audio.
+        video.addEventListener("play", () => pauseOthers(video));
         // The video card last started is the one showing its description: it stays
         // through a pause, and closes when any other video starts.
         video.addEventListener("play", () => {
@@ -968,6 +1001,126 @@ const handleVideoPlayers = (scope = document) => {
         syncMute();
         syncTime();
         syncFullscreen();
+    });
+};
+
+// The rows of the audio table (snippets/blocks/audio.php).
+// Like handleVideoPlayers, `scope` wires up a freshly-built row (a collected one).
+const handleAudioTables = (scope = document) => {
+    scope.querySelectorAll(".audio-table-row").forEach((row) => {
+        if (row.dataset.playerReady) return;
+        row.dataset.playerReady = "1";
+
+        const audio = row.querySelector("audio");
+        const playButton = row.querySelector("[data-action='toggle-play']");
+        const muteButton = row.querySelector("[data-action='toggle-mute']");
+        const scrub = row.querySelector(".audio-scrub");
+        const time = row.querySelector(".audio-time");
+        const duration = row.querySelector(".audio-duration");
+        const title = row.querySelector(".audio-title").textContent.trim();
+
+        const syncPlay = () => {
+            row.classList.toggle("is-playing", !audio.paused);
+            playButton.setAttribute("aria-label", `${audio.paused ? "Play" : "Pause"} ${title}`);
+        };
+
+        const syncTime = () => {
+            const length = Number.isFinite(audio.duration) ? audio.duration : 0;
+            const text = `${clock(audio.currentTime)} / ${clock(length)}`;
+            scrub.disabled = !length;
+            scrub.max = length;
+            scrub.value = audio.currentTime;
+            scrub.style.setProperty("--audio-progress", `${length ? (audio.currentTime / length) * 100 : 0}%`);
+            scrub.setAttribute("aria-valuetext", text);
+            time.textContent = text;
+            if (length) duration.textContent = clock(length);
+        };
+
+        const syncMute = () => {
+            row.classList.toggle("is-muted", audio.muted);
+            muteButton.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
+        };
+
+        // Back to the start, with the transport closed.
+        const stop = () => {
+            audio.pause();
+            audio.currentTime = 0;
+            row.classList.remove("is-active");
+        };
+
+        // A finished track hands over to the next playable row of its table, which keeps
+        // the listener's mute. After the last one, playback just ends.
+        const playNext = () => {
+            let next = row.nextElementSibling;
+            while (next?.querySelector("[data-action='toggle-play']").disabled) next = next.nextElementSibling;
+
+            const hadFocus = row.contains(document.activeElement);
+            stop();
+            if (!next) {
+                if (hadFocus) playButton.focus({ preventScroll: true });
+                return;
+            }
+
+            const nextAudio = next.querySelector("audio");
+            nextAudio.muted = audio.muted;
+            nextAudio.currentTime = 0;
+            nextAudio.play().catch(() => { });
+            if (hadFocus) next.querySelector("[data-action='toggle-play']").focus({ preventScroll: true });
+        };
+
+        const togglePlay = () => {
+            // A refusal (missing or unreadable file) is reported by the "error" event.
+            if (audio.paused) audio.play().catch(() => { }); else audio.pause();
+        };
+
+        // The whole top line plays and pauses; the button is there for keyboards.
+        row.querySelector(".audio-main").addEventListener("click", (e) => {
+            if (e.target.closest(".interactive-item")) return;
+            // Selecting a title to copy it shouldn't start the audio.
+            if (!window.getSelection().toString()) togglePlay();
+        });
+
+        row.querySelector("[data-action='stop']").addEventListener("click", () => {
+            stop();
+            // The button is about to be hidden, so hand focus back to the row.
+            playButton.focus({ preventScroll: true });
+        });
+
+        muteButton.addEventListener("click", () => {
+            audio.muted = !audio.muted;
+        });
+
+        scrub.addEventListener("input", () => {
+            audio.currentTime = Number(scrub.value);
+            syncTime();
+        });
+
+        audio.addEventListener("play", () => {
+            pauseOthers(audio);
+            // The row last played keeps its transport, through a pause, until another starts.
+            document.querySelectorAll(".audio-table-row.is-active").forEach((other) => {
+                if (other !== row) other.classList.remove("is-active");
+            });
+            row.classList.add("is-active");
+            syncPlay();
+        });
+        audio.addEventListener("pause", syncPlay);
+        audio.addEventListener("ended", playNext);
+        audio.addEventListener("timeupdate", syncTime);
+        audio.addEventListener("loadedmetadata", syncTime);
+        audio.addEventListener("durationchange", syncTime);
+        audio.addEventListener("volumechange", syncMute);
+        audio.addEventListener("error", () => {
+            row.classList.remove("is-active");
+            playButton.disabled = true;
+            duration.textContent = "Unavailable";
+        });
+
+        syncPlay();
+        syncMute();
+        syncTime();
+        // The file may have failed before this ran.
+        if (audio.error) audio.dispatchEvent(new Event("error"));
     });
 };
 
@@ -991,6 +1144,7 @@ const handleFlow = () => {
     // is drawn, and fade in what is inside.
     const REVEAL = ".flex-column-item, .grid-item > *, .gallery-item, "
         + ".timeline > .text-style-h2, .timeline-row, .timeline-footer, "
+        + ".audio-table > .text-style-h2, .audio-table-row, "
         + ".media-gallery > .text-style-h2, .media-gallery-item, .circle > .item-header";
 
     const svgElement = (name, attributes = {}) => {
@@ -1600,6 +1754,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleSections();
     handleCollection();
     handleVideoPlayers();
+    handleAudioTables();
     handleMediaGalleries();
     handleCircles();
     handleFlow();

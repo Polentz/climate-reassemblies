@@ -7,7 +7,7 @@ $description = $page->description()->or($site->description());
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $page->isHomePage() ? $site->title()->esc() : $page->title()->esc() . ' | ' . $site->title()->esc() ?>
+    <title><?= $page->isHomePage() ? $site->title()->esc() : $site->title()->esc() . ' | ' . $page->title()->esc() ?>
     </title>
     <?php if ($description->isNotEmpty()): ?>
         <meta name="description" content="<?= $description->esc('attr') ?>">
