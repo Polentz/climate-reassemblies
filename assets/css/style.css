@@ -938,35 +938,76 @@ main {
     position: relative;
     display: flex;
     flex-direction: column;
+    align-self: start;
     transition: all .3s ease;
     overflow: hidden;
-}
-
-.gallery-item:hover {
-    border-radius: 30px;
 }
 
 .gallery-item img {
     display: block;
     width: 100%;
     height: auto;
-    /* aspect-ratio: 1 / 1;
-    object-fit: cover; */
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
     transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.gallery-item img:hover {
-    transform: scale(1.15);
+/* Portrait images keep an upright crop. */
+.gallery-item--portrait img {
+    aspect-ratio: 3 / 4;
 }
 
 .gallery-item figcaption {
     display: none;
 }
 
+.gallery-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+/* No counter here, so the controls stay on the right. */
+.gallery-lightbox .media-lightbox-bar {
+    justify-content: flex-end;
+}
+
+/* Extra room under the image for its caption, which wraps to the image's width. */
+.gallery-lightbox .media-lightbox-track {
+    --slide-height: calc(var(--doc-height) - 16rem);
+}
+
+.gallery-lightbox .media-lightbox-caption {
+    display: block;
+    width: 0;
+    min-width: 100%;
+}
+
 .gallery-item .interactive-item {
     position: absolute;
     top: 1rem;
     right: 1rem;
+}
+
+/* The first four images fill a row; the rest follow as thumbnails, six to
+   a row. Twelve columns leave the first four the same width as a 4-column grid.
+   Small screens keep the plain grid, where thumbnails would be too small. */
+@media (min-width: 901px) {
+    .gallery-grid:not(.list-item) {
+        grid-template-columns: repeat(12, 1fr);
+    }
+
+    .gallery-grid:not(.list-item)>.gallery-item {
+        /* grid-column: span 3; */
+        grid-column: span 2;
+    }
+
+    .gallery-grid:not(.list-item)>.gallery-item:nth-of-type(n+5) {
+        grid-column: span 2;
+    }
 }
 
 .list-item {

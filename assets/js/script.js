@@ -1445,7 +1445,7 @@ const handleMediaGalleries = () => {
         const sync = () => {
             if (steering) return;
             current = nearest();
-            count.textContent = `${current + 1} / ${slides.length}`;
+            if (count) count.textContent = `${current + 1} / ${slides.length}`;
             pauseOthers();
         };
 
@@ -1460,11 +1460,11 @@ const handleMediaGalleries = () => {
                 left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2,
                 behavior: smooth && !reduced.matches ? "smooth" : "instant",
             });
-            count.textContent = `${current + 1} / ${slides.length}`;
+            if (count) count.textContent = `${current + 1} / ${slides.length}`;
             pauseOthers();
         };
 
-        gallery.querySelectorAll(".media-gallery-thumb").forEach((thumb) => {
+        gallery.querySelectorAll("[data-index]").forEach((thumb) => {
             thumb.addEventListener("click", () => {
                 dialog.showModal();
                 go(Number(thumb.dataset.index), false);
