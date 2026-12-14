@@ -32,6 +32,11 @@
 
 .rehearsal-room {
     overflow: hidden;
+    transition: border-top-left-radius .3 ease;
+}
+
+.rehearsal-room.current {
+    border-top-left-radius: 0;
 }
 
 /* Its tab is the way out, so it stays visible (and clickable) while open. */
