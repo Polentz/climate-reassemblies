@@ -43,9 +43,26 @@
 /* Inside the open room the pointer is the collect icon (white, outlined in black, so it
    reads on both the drawing and the cards), centred on the mouse position. Things with
    their own cursor (buttons, the tab, draggable cards) keep it.
-   Scrolling spins it: handleCursorSpin() in script.js sets --room-cursor. */
+   With a mouse, handleElasticCursor() in script.js swaps it for .room-cursor. */
 .main.is-revealing .rehearsal-room {
-    cursor: var(--room-cursor, url("../icons/cursor-collect.svg") 15 15), auto;
+    cursor: url("../icons/cursor-collect.svg") 15 15, auto;
+}
+
+.main.is-revealing .rehearsal-room.has-follower {
+    cursor: none;
+}
+
+.room-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Beats the display rules images get elsewhere. */
+.room-cursor[hidden] {
+    display: none;
 }
 
 /* While the room is open, the other cards wait as slivers at the right edge;
@@ -152,7 +169,7 @@
    one in the list is drawn on top, so a card picked up comes to the front. */
 .rehearsal-room-collection .collection-item {
     position: absolute;
-    width: 18rem;
+    width: 20rem;
     cursor: grab;
     /* Touch drags the card instead of scrolling the page... */
     touch-action: none;

@@ -39,7 +39,7 @@
 <div class="box-item">
     <div class="box-item-text">
         <h3 class="text-style-h3">
-            Here we explain how the interactive platform works: Browse through the pages, learn from the climate
+            Welcome to the Climate ReAssemblies interactive platform! Browse through the pages, learn from the climate
             assemblies, and gather materials.</h3>
         <p class="text-style-p">
             This is your Rehearsal Room, where you can collect and reassemble items from across the platform to create
@@ -55,8 +55,8 @@
             Return here anytime to review, explore, and re-stage.
         </p>
         <p class="text-style-mono">
-            This space takes inspiration from the Rehearsal Room of the Lyceum Theatre in Sheffield and the ... in
-            Tübingen, where the workshop projects took place.
+            This space was inspired by the rehearsal room at the Lyceum Theatre in Sheffield and the … in Tübingen,
+            where the workshops took place.
         </p>
     </div>
     <div class="box-item-button">

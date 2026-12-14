@@ -1169,7 +1169,7 @@ const handleFlow = () => {
     const narrow = window.matchMedia("(max-width: 900px)");
 
     const DRAW = 1;      // seconds a line takes to draw itself in
-    const FADE = 0.9;    // seconds a block takes to fade up
+    const FADE = 1;    // seconds a block takes to fade up
     const RISE = 24;     // pixels a block rises as it fades in
     const STAGGER = 0.1; // seconds between elements that come into view together
 
@@ -1324,7 +1324,6 @@ const handleFlow = () => {
             });
         };
 
-        // Makes the lines to fit the blocks as they are laid out now.
         const build = () => {
             if (!content.clientWidth || !content.clientHeight) return;
 
@@ -1334,8 +1333,6 @@ const handleFlow = () => {
             svg.replaceChildren();
             lines.clear();
 
-            // A horizontal rule growing from the middle of a block towards both ends.
-            // On narrow screens it grows from the left.
             const rule = (box, y) => {
                 const start = narrow.matches ? box.x : box.x + box.width / 2;
                 return [box.x, box.x + box.width].map((to) => stroke([[start, y], [to, y]]));
@@ -1350,7 +1347,6 @@ const handleFlow = () => {
                 ]);
             });
 
-            // Circle rings: two halves from the top, round both sides, meeting at the bottom.
             content.querySelectorAll(".circle-orbit").forEach((element) => {
                 const box = place(element);
                 const r = box.width / 2 - 0.5;
@@ -1362,7 +1358,6 @@ const handleFlow = () => {
                     `M${cx} ${top} A${r} ${r} 0 0 ${sweep} ${cx} ${bottom}`, Math.PI * r)));
             });
 
-            // Card borders: from the middle of the top edge, round both ways, meeting at the bottom.
             content.querySelectorAll(".grid-item").forEach((element) => {
                 if (element.classList.contains("is-drawn")) return;
                 const box = place(element);
@@ -1380,8 +1375,6 @@ const handleFlow = () => {
 
             lines.forEach((parts, element) => lines.set(element, parts.filter(Boolean)));
 
-            // The timeline's line follows the scroll, its tip 70% down the card, and
-            // reaches the bottom by the end of the scroll at the latest.
             content.querySelectorAll(".timeline-track").forEach((element) => {
                 const box = place(element);
                 const line = parseFloat(getComputedStyle(element.querySelector(".timeline-line")).left);
@@ -1405,19 +1398,16 @@ const handleFlow = () => {
                 }));
             });
 
-            // Blocks that had already started carry on where they were.
             const now = performance.now();
             lines.forEach((parts, element) => {
                 if (started.has(element)) drawIn(element, (started.get(element) - now) / 1000);
             });
         };
 
-        // Blocks fade up as they come into view.
         const faders = [...content.querySelectorAll(REVEAL)];
         hide(faders);
         whenInView(faders, (batch) => fadeUp(batch, 0, queue));
 
-        // A timeline date's dot pops in as the timeline reaches it, and back out above it.
         content.querySelectorAll(".timeline-date").forEach((date) => {
             if (reduced.matches) return;
             gsap.set(date, { "--dot": 0 });
@@ -1436,13 +1426,11 @@ const handleFlow = () => {
             });
         });
 
-        // Circle items stay hidden until their ring starts drawing (see drawIn).
         const dots = [...content.querySelectorAll(".circle-item")];
         if (dots.length) hide(dots);
 
         build();
 
-        // The quotes, rings and cards draw their lines in as they come into view.
         const drawn = [...content.querySelectorAll(".flex-column-item, .circle-orbit, .grid-item")]
             .filter((element) => !element.matches(".flex-column-item")
                 || element.querySelector(":scope > .text-style-quote"));
@@ -1450,7 +1438,6 @@ const handleFlow = () => {
 
         window.addEventListener("resize", request);
         document.fonts.ready.then(request);
-        // Covers images loading and anything else that moves the blocks.
         new ResizeObserver(request).observe(content);
     });
 };
@@ -1494,10 +1481,6 @@ const handleInfo = () => {
     });
 };
 
-// The Rehearsal Room's intro box: "Start" fades it out, uncovering the room. Once it's
-// closed, any [data-action='reopen-info'] button brings it back: the "?" in the bottom nav
-// (snippets/header.php), which only shows while the room is open and the box is closed,
-// and the empty-collection message (snippets/rehearsal-room.php), which is always there.
 const handleIntroBox = () => {
     const room = document.querySelector(".rehearsal-room");
     const box = room?.querySelector(".box-item");
@@ -1505,7 +1488,6 @@ const handleIntroBox = () => {
     if (!start) return;
 
     const reopenButtons = [...document.querySelectorAll("button[data-action='reopen-info']")];
-    // The nav "?" lives outside the room and is shown/hidden; buttons inside the room aren't.
     const navReopen = reopenButtons.find((button) => !room.contains(button));
 
     const duration = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.4;
@@ -1521,7 +1503,6 @@ const handleIntroBox = () => {
     };
 
     start.addEventListener("click", () => {
-        // On the session's first visit this also closes the room (see handleSections).
         document.dispatchEvent(new CustomEvent("introstart"));
         gsap.to(box, {
             opacity: 0,
@@ -1604,8 +1585,6 @@ const backgroundParallax = () => {
     });
 };
 
-// Media galleries (site/snippets/blocks/media-gallery.php): the hover box is kept inside
-// the content column, and a click opens every item in a horizontally scrolling lightbox.
 const handleMediaGalleries = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -1725,11 +1704,6 @@ const handleMediaGalleries = () => {
     });
 };
 
-// Circle blocks: clicking an item copies its <template> into the panel, so the panel only
-// ever holds the clicked item. The panel is a plain box over the page, not a modal: the
-// section behind it keeps scrolling and stays clickable, and clicking another item swaps
-// the panel's content. It sits inside the block, so it scrolls with the section. Escape,
-// the close button or a click anywhere outside the panel closes it. .is-active keeps the clicked item enlarged.
 const handleCircles = () => {
     document.querySelectorAll("[data-circle]").forEach((circle) => {
         const panel = circle.querySelector(".circle-panel");
@@ -1782,39 +1756,94 @@ const handleCircles = () => {
     });
 };
 
-// Start as soon as the HTML is parsed, without waiting for images to download.
-// Scrolling in the open Rehearsal Room spins its cursor. A CSS cursor can't be animated,
-// so each step swaps in a copy of the icon rotated a bit further.
-// const handleCursorSpin = async () => {
-//     const room = document.querySelector(".rehearsal-room");
-//     if (!room || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+const handleElasticCursor = () => {
+    const room = document.querySelector(".rehearsal-room");
+    const script = document.querySelector('script[src*="assets/js/script.js"]');
+    if (!room || !script
+        || !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+        || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-//     // Same file as the resting cursor in interactive.css, found relative to this script.
-//     const script = document.querySelector('script[src*="assets/js/script.js"]');
-//     if (!script) return;
-//     const icon = new URL("../icons/cursor-collect.svg", script.src);
-//     const response = await fetch(icon);
-//     if (!response.ok) return;
-//     const svg = await response.text();
+    // The feel of the springs: more stiffness is snappier, more damping (nearer 1) bouncier.
+    const STIFFNESS = 0.4;
+    const DAMPING = 0.5;
+    const STRETCH = 0; // per pixel of speed
+    const MAX_STRETCH = 0.35;
 
-//     const STEP = 5; // degrees per frame of the spin
-//     const frames = new Map();
-//     const frame = (angle) => {
-//         if (!frames.has(angle)) {
-//             const rotated = svg.replace("<path ", `<path transform="rotate(${angle} 15 15)" `);
-//             frames.set(angle, `url("data:image/svg+xml,${encodeURIComponent(rotated)}") 15 15`);
-//         }
-//         return frames.get(angle);
-//     };
+    const cursor = new Image(30, 30);
+    cursor.className = "room-cursor";
+    cursor.alt = "";
+    cursor.hidden = true;
+    cursor.addEventListener("load", () => room.classList.add("has-follower"), { once: true });
+    cursor.src = new URL("../icons/cursor-collect.svg", script.src);
+    document.body.append(cursor);
 
-//     let angle = 0;
-//     room.addEventListener("wheel", (event) => {
-//         // Scrolling down turns it clockwise, up anticlockwise; harder scrolls turn faster.
-//         angle += Math.max(-30, Math.min(30, event.deltaY * 0.3));
-//         const snapped = ((Math.round(angle / STEP) * STEP) % 360 + 360) % 360;
-//         room.style.setProperty("--room-cursor", frame(snapped));
-//     }, { passive: true });
-// };
+    const spring = (value) => ({ value, target: value, speed: 0 });
+    const step = (s) => {
+        s.speed = (s.speed + (s.target - s.value) * STIFFNESS) * DAMPING;
+        s.value += s.speed;
+    };
+    const x = spring(0);
+    const y = spring(0);
+    const spin = spring(0);
+    let inside = false;
+    let frame = null;
+    let last = 0;
+
+    // Shown only where the room's cursor applies: buttons, the tab and cards have their own.
+    const applies = () => {
+        const target = inside && document.elementFromPoint(x.target, y.target);
+        return Boolean(target) && room.contains(target) && target.tagName !== "IFRAME"
+            && getComputedStyle(target).cursor === "none";
+    };
+
+    const draw = (now) => {
+        if (!applies()) {
+            cursor.hidden = true;
+            frame = null;
+            return;
+        }
+        if (cursor.hidden) {
+            // Appear under the mouse rather than flying in from where it was last seen.
+            x.value = x.target;
+            y.value = y.target;
+            x.speed = y.speed = 0;
+            cursor.hidden = false;
+        }
+        // Fixed 60 steps a second, so it feels the same on faster screens.
+        for (let n = 0; last + 1000 / 60 <= now && n < 4; n++) {
+            last += 1000 / 60;
+            [x, y, spin].forEach(step);
+        }
+        if (now - last > 100) last = now;
+
+        const stretch = Math.min(Math.hypot(x.speed, y.speed) * STRETCH, MAX_STRETCH);
+        const heading = Math.atan2(y.speed, x.speed);
+        cursor.style.transform = `translate(${x.value - 15}px, ${y.value - 15}px)`
+            + ` rotate(${heading}rad) scale(${1 + stretch}, ${1 - stretch / 2}) rotate(${-heading}rad)`
+            + ` rotate(${spin.value}deg)`;
+        frame = requestAnimationFrame(draw);
+    };
+
+    const follow = (event) => {
+        inside = true;
+        x.target = event.clientX;
+        y.target = event.clientY;
+        if (frame === null) {
+            last = performance.now();
+            frame = requestAnimationFrame(draw);
+        }
+    };
+
+    document.addEventListener("pointermove", follow, { passive: true });
+    document.addEventListener("pointerout", (event) => {
+        if (!event.relatedTarget) inside = false;
+    });
+    room.addEventListener("wheel", (event) => {
+        follow(event);
+        // Scrolling down turns it clockwise, up anticlockwise; harder scrolls turn faster.
+        spin.target += Math.max(-30, Math.min(30, event.deltaY * 0.3));
+    }, { passive: true });
+};
 
 document.addEventListener("DOMContentLoaded", () => {
     history.scrollRestoration = "manual";
@@ -1829,6 +1858,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handleFlow();
     handleInfo();
     handleIntroBox();
+    handleElasticCursor();
 });
 
 window.addEventListener("resize", () => {
