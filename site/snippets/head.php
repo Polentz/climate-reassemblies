@@ -36,7 +36,7 @@ $description = $page->description()->or($site->description());
     <?= js([
         'assets/js/script.js',
         'assets/js/app.js',
-        'assets/js/interactive.js',
+        // 'assets/js/interactive.js',
         '@auto',
     ], ['defer' => true]) ?>
 </head>

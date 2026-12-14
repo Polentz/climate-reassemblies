@@ -49,9 +49,7 @@
     /* ~5.1rem */
     --space-3xl: clamp(2rem, 0.54rem + 6.21vw, 8rem);
     /* ~6.1rem */
-
-    /* Breathing room: space between blocks, and between and inside cards. */
-    --space-block: clamp(4rem, 2.54rem + 6.21vw, 10rem);
+    --space-block: var(--header-height);
     /* ~8.1rem */
     --space-inner: 1rem;
     --grid-gap: 12px;

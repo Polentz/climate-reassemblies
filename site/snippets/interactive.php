@@ -1,26 +1,3 @@
-<?php
-/**
- * The Rehearsal Room's first screen (see snippets/rehearsal-room.php): the interactive
- * line drawing, which fills the room, and the intro box.
- * assets/js/interactive.js turns every <path> below into points that the pointer
- * pushes around and that spring back.
- *
- * The drawing is laid out on a 1440 x 1024 canvas and fits any screen:
- *  - the diagonals, the middle rectangle and the ellipse are stretched to the window, so
- *    the diagonals always end in its four corners and the rectangle's corners stay on them;
- *  - the boxes and the spring keep their proportions, scale with the window and stay
- *    pinned to its left and right edges.
- * On narrow screens (see assets/js/interactive.js) the boxes and the spring each get three
- * quarters of the canvas (data-narrow-viewbox), so they are bigger instead of tiny.
- * Shapes are filled with --interactive-bg so they hide the lines behind them.
- * Lines use --interactive-line (both are set in assets/css/interactive.css).
- *
- * Only paths marked data-move react to the pointer; the rest stay still.
- *
- * Paths made only of M, H, V and Z are subdivided corner to corner by the script, so keep
- * to absolute M/L/H/V/Z for straight shapes.
- */
-?>
 <div class="rehearsal-room-drawing interactive-bg" aria-hidden="true">
     <svg class="interactive-svg" xmlns="http://www.w3.org/2000/svg">
         <g fill="none" stroke="currentColor">
@@ -76,6 +53,10 @@
             </span>
             button to add items to your collection.
             Return here anytime to review, explore, and re-stage.
+        </p>
+        <p class="text-style-mono">
+            This space takes inspiration from the Rehearsal Room of the Lyceum Theatre in Sheffield and the ... in
+            Tübingen, where the workshop projects took place.
         </p>
     </div>
     <div class="box-item-button">

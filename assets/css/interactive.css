@@ -30,13 +30,6 @@
     fill: var(--interactive-bg);
 }
 
-/* ------------------------------------------------------------------
-   Rehearsal Room (site/snippets/rehearsal-room.php)
-   Never scrolls: the stage fills the card, with the drawing behind, the
-   collection over it (scrolling by itself) and the intro box on top, in the middle.
-   script.js grows the card to the full window when it is open.
------------------------------------------------------------------- */
-
 .rehearsal-room {
     overflow: hidden;
 }
@@ -49,9 +42,10 @@
 
 /* Inside the open room the pointer is the collect icon (white, outlined in black, so it
    reads on both the drawing and the cards), centred on the mouse position. Things with
-   their own cursor (buttons, the tab, draggable cards) keep it. */
+   their own cursor (buttons, the tab, draggable cards) keep it.
+   Scrolling spins it: handleCursorSpin() in script.js sets --room-cursor. */
 .main.is-revealing .rehearsal-room {
-    cursor: url("../icons/cursor-collect.svg") 15 15, auto;
+    cursor: var(--room-cursor, url("../icons/cursor-collect.svg") 15 15), auto;
 }
 
 /* While the room is open, the other cards wait as slivers at the right edge;
@@ -123,6 +117,10 @@
     color: var(--color-white);
     background-color: var(--color-black);
     border: solid 1px var(--color-white);
+}
+
+.rehearsal-room-stage .box-item .interactive-icon {
+    --icon-color: #ffffff;
 }
 
 /* The collection fills the room, over the drawing. */

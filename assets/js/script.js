@@ -1783,6 +1783,39 @@ const handleCircles = () => {
 };
 
 // Start as soon as the HTML is parsed, without waiting for images to download.
+// Scrolling in the open Rehearsal Room spins its cursor. A CSS cursor can't be animated,
+// so each step swaps in a copy of the icon rotated a bit further.
+// const handleCursorSpin = async () => {
+//     const room = document.querySelector(".rehearsal-room");
+//     if (!room || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+//     // Same file as the resting cursor in interactive.css, found relative to this script.
+//     const script = document.querySelector('script[src*="assets/js/script.js"]');
+//     if (!script) return;
+//     const icon = new URL("../icons/cursor-collect.svg", script.src);
+//     const response = await fetch(icon);
+//     if (!response.ok) return;
+//     const svg = await response.text();
+
+//     const STEP = 5; // degrees per frame of the spin
+//     const frames = new Map();
+//     const frame = (angle) => {
+//         if (!frames.has(angle)) {
+//             const rotated = svg.replace("<path ", `<path transform="rotate(${angle} 15 15)" `);
+//             frames.set(angle, `url("data:image/svg+xml,${encodeURIComponent(rotated)}") 15 15`);
+//         }
+//         return frames.get(angle);
+//     };
+
+//     let angle = 0;
+//     room.addEventListener("wheel", (event) => {
+//         // Scrolling down turns it clockwise, up anticlockwise; harder scrolls turn faster.
+//         angle += Math.max(-30, Math.min(30, event.deltaY * 0.3));
+//         const snapped = ((Math.round(angle / STEP) * STEP) % 360 + 360) % 360;
+//         room.style.setProperty("--room-cursor", frame(snapped));
+//     }, { passive: true });
+// };
+
 document.addEventListener("DOMContentLoaded", () => {
     history.scrollRestoration = "manual";
     documentHeight();
