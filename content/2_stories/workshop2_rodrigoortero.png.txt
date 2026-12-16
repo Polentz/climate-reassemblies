@@ -1,0 +1,21 @@
+Alt: 
+
+----
+
+Caption: 
+
+----
+
+Collectable: false
+
+----
+
+Category: Documentation
+
+----
+
+Uuid: ub4i7frxgg4zrrnv
+
+----
+
+Template: image

@@ -1,0 +1,32 @@
+name: Card
+icon: box
+preview: fields
+wysiwyg: true
+fields:
+  heading:
+    label: Heading
+    type: text
+  title:
+    label: Title
+    type: writer
+    inline: true
+    marks:
+      - italic
+      - underline
+      - link
+      - clear
+  body:
+    label: Body text
+    type: writer
+    marks:
+      - bold
+      - italic
+      - underline
+      - link
+      - email
+      - clear
+    nodes:
+      - bulletList
+      - orderedList
+  collect:
+    extends: fields/collect

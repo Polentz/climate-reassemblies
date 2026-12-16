@@ -1,0 +1,12 @@
+name: Audio table
+icon: headphones
+preview: fields
+wysiwyg: true
+fields:
+  rows:
+    label: Audio files
+    type: blocks
+    fieldsets:
+      - audio
+  origin:
+    extends: fields/origin

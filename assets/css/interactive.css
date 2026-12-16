@@ -1,0 +1,216 @@
+.interactive {
+    height: var(--doc-height);
+    color: var(--color-black);
+}
+
+.interactive-bg {
+    --interactive-line: var(--color-black);
+    --interactive-bg: var(--color-white);
+    overflow: hidden;
+    background: var(--interactive-bg);
+    color: var(--interactive-line);
+}
+
+.interactive-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.interactive-svg path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Filled shapes hide whatever is drawn behind them, which is what makes the lines
+   read as a room. */
+.interactive-svg .interactive-fill {
+    fill: var(--interactive-bg);
+}
+
+.rehearsal-room {
+    overflow: hidden;
+    transition: border-top-left-radius .3 ease;
+}
+
+.rehearsal-room.current {
+    border-top-left-radius: 0;
+}
+
+/* Its tab is the way out, so it stays visible (and clickable) while open. */
+.rehearsal-room.current .section-nav-tab {
+    opacity: 1;
+    cursor: alias;
+}
+
+/* Inside the open room the pointer is the collect icon (white, outlined in black, so it
+   reads on both the drawing and the cards), centred on the mouse position. Things with
+   their own cursor (buttons, the tab, draggable cards) keep it.
+   With a mouse, handleElasticCursor() in script.js swaps it for .room-cursor. */
+.main.is-revealing .rehearsal-room {
+    cursor: url("../icons/cursor-collect.svg") 15 15, auto;
+}
+
+.main.is-revealing .rehearsal-room.has-follower {
+    cursor: none;
+}
+
+.room-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Beats the display rules images get elsewhere. */
+.room-cursor[hidden] {
+    display: none;
+}
+
+/* While the room is open, the other cards wait as slivers at the right edge;
+   a click on one brings them back. */
+.main.is-revealing .section:not(.rehearsal-room),
+.main.is-revealing .section:not(.rehearsal-room) .section-nav-tab {
+    cursor: pointer;
+}
+
+/* The tab stays above the stage. */
+.rehearsal-room .section-nav-wrapper {
+    z-index: 2;
+}
+
+.rehearsal-room-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    /* One cell, the room's full size, so a long collection scrolls inside it. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.rehearsal-room-drawing {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* While the room is open (script.js puts .is-revealing on .main), the drawing and the
+   room's tab are inverted: white lines on black. Everything else (cards, intro box,
+   header, nav) keeps its colours. The drawing paints its own background
+   (--interactive-bg, see .interactive-bg), so it turns the room black behind the cards.
+   The colour variables are registered (variables.css), so the swap fades. */
+.rehearsal-room-drawing,
+.rehearsal-room .section-nav-tab {
+    /* Re-read here: text colour set on body is inherited already resolved, so the
+       tab's text would otherwise keep the dark value. */
+    color: var(--color-black);
+    transition:
+        --color-black .6s ease,
+        --color-white .6s ease,
+        transform .3s ease,
+        opacity .3s ease,
+        color .3s ease;
+}
+
+.main.is-revealing .rehearsal-room-drawing,
+.main.is-revealing .rehearsal-room .section-nav-tab {
+    --color-black: #ffffff;
+    --color-white: #1e1e1e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rehearsal-room-drawing,
+    .rehearsal-room .section-nav-tab {
+        transition: none;
+    }
+}
+
+/* In the middle of the room, over the drawing and the collection. */
+.rehearsal-room-stage .box-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    color: var(--color-white);
+    background-color: var(--color-black);
+    border: solid 1px var(--color-white);
+}
+
+.rehearsal-room-stage .box-item .interactive-icon {
+    --icon-color: #ffffff;
+}
+
+/* The collection fills the room, over the drawing. */
+#collection.rehearsal-room-collection {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    margin: 0;
+    /* A canvas, not a list: cards are placed on it (see script.js), so it never scrolls. */
+    overflow: hidden;
+}
+
+.rehearsal-room-collection::-webkit-scrollbar {
+    display: none;
+}
+
+.rehearsal-room-collection #collection-container {
+    position: relative;
+    display: block;
+    height: 100%;
+    /* Inside the room's edges, the cards keep clear of the tab and the header. */
+    /* On the right, room for the slivers of the cards set aside (see script.js). */
+    padding: calc(var(--header-height) + var(--space-xl)) calc(var(--space-xl) + 3rem) var(--space-xl) calc(var(--tab-width) + var(--space-xl));
+    /* Read by script.js as the spacing between cards it places itself. */
+    gap: var(--space-m);
+}
+
+/* Cards sit wherever they were dropped; script.js sets their left and top. The last
+   one in the list is drawn on top, so a card picked up comes to the front. */
+.rehearsal-room-collection .collection-item {
+    position: absolute;
+    width: 20rem;
+    cursor: grab;
+    /* Touch drags the card instead of scrolling the page... */
+    touch-action: none;
+}
+
+/* ...except inside open content, which scrolls. */
+.rehearsal-room-collection .collection-content {
+    touch-action: pan-y;
+}
+
+/* Above everything, an open card included, while it's being moved. */
+.rehearsal-room-collection .collection-item.dragging {
+    cursor: grabbing;
+    z-index: 2;
+}
+
+/* An open card is wider for reading and sits over the others. */
+.rehearsal-room-collection .collection-item.expanded {
+    width: min(48rem, 90%);
+    z-index: 1;
+}
+
+.rehearsal-room-collection .collection-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.collection-empty .text-style-label {
+    color: var(--color-white);
+}
+
+@media (max-width: 700px) {
+    .rehearsal-room-stage .box-item {
+        max-width: none;
+    }
+}

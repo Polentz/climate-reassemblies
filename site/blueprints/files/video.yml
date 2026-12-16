@@ -1,0 +1,10 @@
+title: Video
+accept:
+  extension: mp4, webm, mov
+fields:
+  collect:
+    extends: fields/collect
+    fields:
+      collectable:
+        width: 1/1
+      category: false

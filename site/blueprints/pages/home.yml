@@ -1,0 +1,57 @@
+title: Homepage
+icon: home
+options:
+  delete: false
+  changeSlug: false
+  changeStatus: false
+  changeTemplate: false
+columns:
+  # main:
+  #   width: 2/3
+  #   sections:
+  #     sections:
+  #       label: Sections
+  #       help: Each section is a tab on the page, in this order. The "Collect & ReAssemble" tab is always added at the end.
+  #       type: pages
+  #       template: section
+  #       layout: list
+  #       status: all
+  # sidebar:
+  #   width: 1/3
+  #   sections:
+  #     meta:
+  #       type: fields
+  #       fields:
+  #         description:
+  #           label: Page description
+  #           help: For search engines. Leave empty to use the one in Site settings.
+  #           type: textarea
+  #           buttons: false
+  #           size: small
+columns:
+  main:
+    width: 2/3
+    fields:
+      blocks:
+        label: Content
+        help: >
+          Statements and quotations stack in a column; card grids have 2, 3 or 4 columns.
+          Mark an item as collectable to show its "Collect" button.
+        type: blocks
+        fieldsets:
+          - statement
+          - quotation
+          - grid
+          - gallery
+          - timeline
+          - circle
+          - audio-table
+  sidebar:
+    width: 1/3
+    sections:
+      files:
+        label: Images
+        type: files
+        template: image
+        layout: cards
+        size: small

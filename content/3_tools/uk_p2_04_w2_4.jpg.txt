@@ -1,0 +1,25 @@
+Alt: 
+
+----
+
+Caption: Reflections (from Workshop 2) © Climate ReAssemblies
+
+----
+
+Collectable: false
+
+----
+
+Category: Documentation
+
+----
+
+Sort: 17
+
+----
+
+Uuid: dmte5eh5h1vzfhve
+
+----
+
+Template: image

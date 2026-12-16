@@ -1,0 +1,47 @@
+name: Statement
+icon: text
+preview: fields
+wysiwyg: true
+fields:
+  title:
+    label: Title
+    type: text
+  lead:
+    label: Lead text
+    help: Shown in large type. Each paragraph becomes its own heading.
+    type: writer
+    marks:
+      - bold
+      - italic
+      - underline
+      - link
+      - clear
+    nodes:
+      - bulletList
+      - orderedList
+  body:
+    label: Body text
+    type: writer
+    marks:
+      - bold
+      - italic
+      - underline
+      - link
+      - clear
+    nodes:
+      - bulletList
+      - orderedList
+  # note:
+  #   label: Footnotes
+  #   type: writer
+  #   marks:
+  #     - bold
+  #     - italic
+  #     - underline
+  #     - link
+  #     - email
+  #     - clear
+  collect:
+    extends: fields/collect
+  origin:
+    extends: fields/origin

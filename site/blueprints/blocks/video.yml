@@ -1,0 +1,47 @@
+name: Video
+icon: video
+preview: fields
+wysiwyg: true
+fields:
+  category:
+    extends: fields/category
+  heading:
+    label: Title
+    type: text
+    required: true
+    width: 1/2
+  subheading:
+    label: Subtitle
+    help: 'e.g. "Attendees: …"'
+    type: text
+  video:
+    label: Video
+    type: files
+    query: model.videos
+    multiple: false
+    uploads: video
+    required: true
+    width: 1/2
+  poster:
+    label: Poster image
+    help: Shown before the video plays.
+    type: files
+    query: model.images
+    multiple: false
+    uploads: image
+    width: 1/2
+  description:
+    label: Description
+    type: writer
+    marks:
+      - bold
+      - italic
+      - underline
+      - link
+      - email
+      - clear
+    nodes:
+      - bulletList
+      - orderedList
+  origin:
+    extends: fields/origin

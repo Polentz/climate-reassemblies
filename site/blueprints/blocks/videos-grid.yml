@@ -1,0 +1,24 @@
+name: Videos grid
+icon: video
+preview: fields
+wysiwyg: true
+fields:
+  columns:
+    label: Columns
+    type: toggles
+    default: "3"
+    required: true
+    options:
+      - value: "1"
+        text: Full width
+      - value: "2"
+        text: 2 columns
+      - value: "3"
+        text: 3 columns
+  videos:
+    label: Videos
+    type: blocks
+    fieldsets:
+      - video
+  origin:
+    extends: fields/origin

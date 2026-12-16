@@ -1,0 +1,9 @@
+# Optional tag saying where the content was made, shown above the block.
+# Reused by blocks: `extends: fields/origin`. Click the selected option again to clear it.
+label: Made in
+type: toggles
+reset: true
+options:
+  uk: UK
+  de: Germany
+help: Optional. Shown as a small label at the top of the block.

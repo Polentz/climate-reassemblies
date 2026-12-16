@@ -1,21 +1,5 @@
-@keyframes gradient-animation {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    to {
-        background-position: 0% 50%;
-    }
-}
-
 html {
     font-size: 100%;
-    /* The page never scrolls: the deck and the footer are both one screen tall,
-       stacked on top of each other (see main and .footer). */
     overflow: hidden;
 }
 
@@ -24,11 +8,10 @@ body {
     font-family: "Inter", sans-serif;
     font-weight: 400;
     font-style: normal;
+    color: var(--color-black);
     background: var(--color-black);
 }
 
-/* The page stays hidden until script.js has laid it out and the fonts are in,
-   then fades in all at once (see revealPage). */
 body {
     opacity: 0;
     transition: opacity .8s ease;
@@ -44,56 +27,106 @@ body.is-loaded {
     }
 }
 
-/* body::before {
-    content: "";
-    position: fixed;
-    inset: -60px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background: linear-gradient(137deg, #f7ffab80, #ffabcf80, #abe6ff80, #b5ffab80);
-    background-size: 500% 120%;
-    animation: gradient-animation 2000s ease infinite;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0);
-    will-change: transform;
-} */
+a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+}
+
+a:hover,
+a:focus-visible {
+    text-decoration: none;
+}
+
+em {
+    font-style: italic;
+}
+
+strong {
+    font-weight: 700;
+}
 
 .header {
+    /* position: fixed;
+    top: 2rem;
+    left: var(--space-xl);
+    height: var(--header-height);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: 2rem calc(var(--tab-width) + var(--space-xl)) 2rem calc(var(--tab-width)*2 + var(--space-xl));
+    z-index: 10;
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease; */
+
     position: fixed;
     top: 1rem;
-    right: 4rem;
+    right: var(--tab-width);
     padding: 1rem 2rem;
     z-index: 1000;
     opacity: 1;
     background: var(--color-white);
     border-radius: 60px;
     transition: background .3s ease, opacity .3s ease;
-
 }
 
-.header.info-open {
+/* Out of the way, and not clickable, while the info is showing. */
+/* .header.info-open {
     opacity: 0;
+    visibility: hidden;
+} */
+
+.nav {
+    /* position: fixed;
+    top: 5rem;
+    right: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    align-items: end;
+    justify-content: flex-end;
+    z-index: 10; */
+
+    position: fixed;
+    bottom: 2rem;
+    right: var(--tab-width);
+    display: flex;
+    gap: 2rem;
+    z-index: 10;
 }
+
+.header-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem var(--space-m);
+    /* font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-nav);
+    line-height: 1; */
+}
+
+/* .header-link {
+    letter-spacing: var(--letter-spacing);
+    text-decoration: none;
+}
+
+.header-link:hover,
+.header-link[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+} */
 
 h1 {
     position: relative;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: 2rem;
+    font-size: var(--font-size-nav);
     line-height: 1;
-    letter-spacing: var(--letter-spacing);
+    /* letter-spacing: var(--letter-spacing); */
     transition: color .3s ease;
 }
 
-/* Once the footer is uncovered (set in script.js), the title sits on black. */
-.footer-open .header {
-    opacity: 1;
-    background: transparent;
-}
-
-.footer-open h1 {
+/* .info-open h1 {
     color: var(--color-white);
-}
+} */
 
 .glyph {
     display: inline-block;
@@ -108,25 +141,40 @@ h1 {
     left: 0;
 }
 
-.nav {
-    position: fixed;
-    bottom: 2rem;
-    right: 4rem;
+/* The footer sits inside the first section card, after its content.
+   The card becomes a flex column so the footer is pushed to the bottom
+   even when the content is shorter than the card. */
+.section:has(> .footer) {
     display: flex;
-    gap: 2rem;
-    z-index: 1000;
+    flex-direction: column;
+}
+
+.section:has(> .footer) .section-layout-wrapper {
+    flex: 1 0 auto;
+}
+
+.footer {
+    margin-top: auto;
+    padding: 2rem var(--tab-width);
+}
+
+.footer-links {
+    display: flex;
+    gap: 1rem;
 }
 
 .nav-button {
     width: fit-content;
-    height: 3rem;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: 2rem;
-    line-height: 1.2;
-    letter-spacing: var(--letter-spacing);
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none;
     background: var(--color-white);
-    padding: .25rem 2rem;
+    color: var(--color-black);
+    padding: .5rem var(--space-m);
 }
 
 .nav-button a {
@@ -134,8 +182,56 @@ h1 {
     text-decoration: none;
 }
 
-/* The Info button carries both its label and a close icon, and shows the one
-   that matches the state set in script.js. */
+.nav-button svg {
+    height: var(--font-size-nav);
+    transition: transform .75s cubic-bezier(.22, 1, .36, 1);
+}
+
+.nav-button {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    --button-shift: 0rem;
+    padding: .5rem 1rem;
+    opacity: 1;
+    filter: none;
+    background: var(--color-white);
+    pointer-events: auto;
+    transition:
+        max-width .5s cubic-bezier(.22, 1, .36, 1),
+        padding .5s cubic-bezier(.22, 1, .36, 1),
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        opacity .3s ease,
+        filter .3s ease;
+}
+
+.nav-button {
+    /* Sized in em so the pill scales with the nav type. */
+    height: 1.5em;
+    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-nav);
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: .125em 1em;
+}
+
+/* .nav-button sets display, which would otherwise override the hidden attribute. */
+.nav-button[hidden] {
+    display: none;
+}
+
+/* The button that is "in use": the current page's nav link, or a page button whose
+   content is open. Inverted so it reads apart from the rest, hovered or not. */
+.nav-button.is-active,
+.nav-button.is-active:hover,
+.nav-button.is-active:focus-visible {
+    --icon-color: var(--color-white);
+    color: var(--color-white);
+    background: var(--color-black);
+}
+
 #info-button {
     display: flex;
     align-items: center;
@@ -147,9 +243,9 @@ h1 {
     height: 1.5rem;
 }
 
-.info-icon path {
+.info-icon svg {
     stroke: var(--icon-color);
-    stroke-width: 3;
+    /* stroke-width: 3; */
 }
 
 #info-button[aria-expanded="true"] .info-label {
@@ -212,12 +308,14 @@ h1 {
 }
 
 #collection {
-    margin-top: 4rem;
+    margin-top: var(--space-xl);
 }
 
 #collection-container {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    /* An expanded card grows on its own, without stretching its row-mates. */
+    align-items: start;
 }
 
 /* The message is the container's only child exactly when nothing is collected. */
@@ -239,53 +337,66 @@ h1 {
 
 .collection-item {
     position: relative;
-    height: 300px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
     background: var(--color-white);
-    border-radius: 30px;
-    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35);
-    padding: 2rem;
+    border: solid 1px var(--color-black);
+    padding: var(--space-m);
     cursor: move;
-    transition:
-        transform .5s cubic-bezier(.34, 1.56, .64, 1),
-        height .5s ease;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.collection-item.expanded {
-    height: fit-content;
+/* Remove and expand, side by side along the top of the card. */
+.collection-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
-.collection-remove {
-    position: absolute;
-    top: 2rem;
-    right: 2rem;
+.ui-button {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+}
+
+.ui-button:hover,
+.ui-button:focus-visible {
+    text-decoration: none;
+}
+
+.close-button {
+    /* position: absolute;
+    top: var(--space-m);
+    right: var(--space-m); */
     display: flex;
     background: none;
     border: none;
     padding: 0;
     cursor: pointer;
-    opacity: 0;
+    /* opacity: 0; */
     transform: rotate(90deg);
     transition:
         opacity .3s ease,
         transform .75s cubic-bezier(.22, 1, .36, 1);
 }
 
-.collection-item:hover .collection-remove,
-.collection-remove:focus-visible {
+.box-item:hover .close-button,
+.collection-item:hover .close-button,
+.close-button:focus-visible {
     opacity: 1;
     transform: rotate(0deg);
 }
 
-.collection-remove svg {
-    height: 1.75rem;
+.close-button svg {
+    height: 1.5rem;
     transition: transform .75s cubic-bezier(.22, 1, .36, 1);
 }
 
-.collection-remove:hover svg {
+.close-button:hover svg {
     transform: rotate(90deg);
 }
 
@@ -303,6 +414,12 @@ h1 {
     transition: none;
 }
 
+/* In a card the × stays put: no resting tilt, no spin on hover. */
+.collection-item .collection-remove,
+.collection-item .collection-remove:hover svg {
+    transform: none;
+}
+
 .collection-item.settling:hover {
     transform: none;
 }
@@ -310,65 +427,63 @@ h1 {
 .collection-header {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 1rem;
 }
 
-.collection-item .interactive-item {
-    width: auto;
-    align-self: unset;
-    max-width: 0;
-    margin-right: -1rem;
-    overflow: hidden;
-    opacity: 0;
-    filter: blur(3px);
-    pointer-events: none;
-    transition:
-        max-width .5s cubic-bezier(.22, 1, .36, 1),
-        margin-right .5s cubic-bezier(.22, 1, .36, 1),
-        opacity .3s ease,
-        filter .3s ease;
-}
-
-.collection-item:hover .interactive-item[aria-expanded],
-.collection-item .interactive-item[aria-expanded]:focus-visible {
-    max-width: 3rem;
-    margin-right: 0;
-    opacity: 1;
-    filter: none;
-    pointer-events: auto;
-}
-
-.collection-icon svg {
-    height: 1.75rem;
+.collection-expand svg {
+    height: 1.5rem;
     transition: transform .5s cubic-bezier(.22, 1, .36, 1);
 }
 
-.interactive-item[aria-expanded] .collection-icon {
-    cursor: pointer;
-}
-
-.interactive-item[aria-expanded] .collection-icon svg:hover {
+/* The arrow points down into the card once it's open. */
+.collection-expand:hover svg,
+.collection-expand[aria-expanded="true"] svg {
     transform: rotate(90deg);
 }
 
-.interactive-item[aria-expanded="true"] .collection-icon svg {
-    transform: rotate(90deg);
-}
-
-.interactive-item[aria-expanded="true"] .collection-icon svg:hover {
+.collection-expand[aria-expanded="true"]:hover svg {
     transform: rotate(0deg);
 }
 
 .collection-content {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
     overflow: hidden;
+}
+
+.collection-content[hidden] {
+    display: none;
+}
+
+/* Open, a card takes the whole row at a fixed height and its content scrolls inside. */
+.collection-item.expanded {
+    grid-column: 1 / -1;
+    max-height: min(36rem, 75vh);
+}
+
+.collection-item.expanded .collection-actions,
+.collection-item.expanded .collection-header {
+    flex-shrink: 0;
+}
+
+.collection-item.expanded .collection-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Media is capped so a full-row card doesn't blow it up: it scales down whole. */
+.collection-item.expanded .collection-thumbnail {
+    max-height: 24rem;
+    object-fit: contain;
 }
 
 .collection-content .text-style-quote {
     font-family: "Apercu Medium", Helvetica, Arial, sans-serif;
-    font-size: 2rem;
+    font-size: var(--font-size-large);
     line-height: 1.2;
 }
 
@@ -385,32 +500,34 @@ h1 {
 
 main {
     position: relative;
-    z-index: 1;
     height: var(--doc-height);
     width: 100%;
     display: block;
     overflow: hidden;
-    /* Opaque, so it hides the fixed footer underneath until it slides up. */
-    background: var(--color-black);
+    /* Opaque, so it hides the fixed info underneath until it slides up. */
+    /* background: var(--color-white); */
     will-change: transform;
+    pointer-events: none;
+    z-index: 9;
 }
 
 .section {
     position: absolute;
+    top: 0;
     height: var(--doc-height);
-    width: calc(100% - 15rem);
+    width: calc(100% - (var(--section-count, 1) - 1) * var(--tab-width));
     right: 0;
     display: block;
     background: var(--color-white);
     box-shadow: 0 0px 20px 6px rgba(0, 0, 0, .15);
     border-top-left-radius: 30px;
-    border-bottom-left-radius: 30px;
     will-change: transform;
     overflow-y: auto;
     scrollbar-width: none;
-    transition:
-        background .3s ease,
-        color .3s ease;
+    pointer-events: all;
+    transition: background .3s ease, color .3s ease;
+    z-index: calc(var(--section-count, 1) - var(--tab, 0));
+    transform: translateX(calc(var(--tab, 0) * var(--tab-width) * -1));
 }
 
 .section::-webkit-scrollbar {
@@ -418,29 +535,7 @@ main {
 }
 
 .section:not(.current):hover .section-nav-tab {
-    background: var(--color-accent);
-    color: var(--color-black);
-    opacity: .35;
-}
-
-.section:first-of-type {
-    z-index: 3;
-    transform: translateX(0rem);
-}
-
-.section:nth-of-type(2) {
-    z-index: 2;
-    transform: translateX(-5rem);
-}
-
-.section:nth-of-type(3) {
-    z-index: 1;
-    transform: translateX(-10rem);
-}
-
-.section:nth-of-type(4) {
-    z-index: 0;
-    transform: translateX(-15rem);
+    color: var(--color-accent);
 }
 
 .section-nav-wrapper {
@@ -450,7 +545,7 @@ main {
 }
 
 .section-nav-tab {
-    width: 5rem;
+    width: var(--tab-width);
     height: var(--doc-height);
     position: absolute;
     top: 0;
@@ -459,20 +554,23 @@ main {
     align-items: center;
     justify-content: flex-start;
     font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
-    font-size: 2rem;
+    font-size: var(--font-size-nav);
     line-height: 1;
-    letter-spacing: var(--letter-spacing);
+    /* letter-spacing: var(--letter-spacing); */
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    /* background: var(--color-white); */
+    background: var(--color-white);
     white-space: nowrap;
     padding: 2rem .5rem;
     cursor: alias;
     transition:
         transform 0.3s ease,
-        opacity 0.3s ease;
+        opacity 0.3s ease,
+        color 0.3s ease;
 }
 
+/* As on main: the open card hides its tab until it has scrolled a little;
+   script.js then adds .scrolled (see SCROLLED_AFTER in handleSections). */
 .section.current .section-nav-tab {
     opacity: 0;
     cursor: default;
@@ -483,23 +581,35 @@ main {
 }
 
 .section-layout-wrapper {
-    padding: 8rem;
+    padding: var(--header-height) var(--tab-width);
 }
 
 .section-header {
-    margin-bottom: 6rem;
+    margin-bottom: var(--space-2xl);
 }
 
-.section-content-body {
+.section-content {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
 }
 
 .grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: var(--grid-gap);
+}
+
+.grid.columns-1 {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.grid.columns-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid.columns-3 {
+    grid-template-columns: repeat(3, 1fr);
 }
 
 .grid-item {
@@ -507,10 +617,10 @@ main {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
     background: var(--color-white);
     border: solid 1px var(--color-black);
-    padding: 2rem;
+    padding: var(--space-inner);
     overflow: hidden;
     transition: all .3s ease;
 }
@@ -519,61 +629,371 @@ main {
     border-radius: 30px;
 }
 
-.grid-item.span-2 {
-    grid-column: span 2;
+.grid-item-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+/* One column on small screens. */
+@media (max-width: 900px) {
+
+    .grid,
+    .grid.columns-2,
+    .grid.columns-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .flex-column {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
 }
 
 .flex-column-item {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
 }
 
 .flex-column-item:has(> .text-style-quote) {
-    padding: 3rem 0;
-    border-top: solid 1px var(--color-black);
-    border-bottom: solid 1px var(--color-black);
+    padding: var(--space-l) 0;
+    /* border-top: solid 1px var(--color-black);
+    border-bottom: solid 1px var(--color-black); */
+}
+
+.flex-column-item:first-child:has(> .text-style-quote) {
+    border-top: none;
+}
+
+.flex-column-item:last-child:has(> .text-style-quote) {
+    border-bottom: none;
+}
+
+.item-content {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: var(--space-xl);
+    row-gap: var(--space-m);
+}
+
+.item-content-text.text-style-h3 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+/* The body takes the right half on large screens, and more of the row as the
+   screen narrows, so it never squeezes into a thin column. */
+.item-content-text.text-style-p {
+    grid-column: 3 / -1;
+    grid-row: 2;
+}
+
+@media (max-width: 1440px) {
+    .item-content-text.text-style-p {
+        grid-column: 2 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .item-content-text.text-style-p {
+        grid-column: 1 / -1;
+    }
+}
+
+.item-content-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+/* Timeline: two equal columns either side of a central line. */
+.timeline {
+    --timeline-gap: var(--space-xl);
+    --timeline-dot: 1.25rem;
+}
+
+.timeline-track {
+    position: relative;
+    padding: var(--space-xl) 0;
+    font-family: "Apercu Medium", Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-body);
+    line-height: 1.2;
+}
+
+/* Static fallback without JS; the flowing line below takes its place. */
+.timeline-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--color-black);
+}
+
+.timeline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--timeline-gap);
+}
+
+.timeline-row+.timeline-row {
+    margin-top: var(--space-xl);
+}
+
+.timeline-row.has-space {
+    margin-top: var(--space-3xl);
+}
+
+.timeline-aside,
+.timeline-text {
+    grid-row: 1;
+}
+
+.timeline-aside {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.timeline-text {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.timeline-row.text-left .timeline-aside {
+    grid-column: 2;
+}
+
+.timeline-row.text-left .timeline-text {
+    grid-column: 1;
+}
+
+.timeline-date {
+    position: relative;
+    font-size: var(--font-size-large);
+    text-align: right;
+}
+
+.timeline-row.text-left .timeline-date {
+    text-align: left;
+}
+
+.timeline-date-end {
+    margin-top: auto;
+}
+
+.timeline-date::after {
+    content: "";
+    position: absolute;
+    top: calc(.6em - var(--timeline-dot) / 2);
+    right: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+    width: var(--timeline-dot);
+    height: var(--timeline-dot);
+    border-radius: 50%;
+    background: var(--color-black);
+    /* GSAP scales the dot in as the timeline reaches it (see handleFlow). */
+    transform: scale(var(--dot, 1));
+}
+
+.timeline-row.text-left .timeline-date::after {
+    right: auto;
+    left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+}
+
+.timeline ul {
+    list-style: disc;
+    padding-left: var(--space-m);
+}
+
+.timeline ol:not(.timeline-list) {
+    list-style: decimal;
+    padding-left: var(--space-m);
+}
+
+.timeline-footer {
+    padding-top: var(--space-m);
+    font-family: "Apercu Bold", Helvetica, Arial, sans-serif;
+    line-height: 1.2;
+}
+
+/* Narrow screens: the line moves to the left edge and everything stacks beside it. */
+@media (max-width: 900px) {
+    .timeline {
+        --timeline-gap: 3rem;
+    }
+
+    .timeline-line {
+        left: calc(var(--timeline-dot) / 2);
+    }
+
+    .timeline-row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-m);
+        padding-left: calc(var(--timeline-gap) / 2 + var(--timeline-dot) / 2);
+    }
+
+    .timeline-aside {
+        display: contents;
+    }
+
+    .timeline-date {
+        order: 1;
+        text-align: left;
+    }
+
+    .timeline-text {
+        order: 2;
+    }
+
+    .timeline-note {
+        order: 3;
+    }
+
+    .timeline-date-end {
+        order: 4;
+        margin-top: 0;
+    }
+
+    .timeline-date::after,
+    .timeline-row.text-left .timeline-date::after {
+        right: auto;
+        left: calc((var(--timeline-gap) + var(--timeline-dot)) / -2);
+    }
+}
+
+/* The drawn lines, built by handleFlow() in script.js. */
+.section-content.has-flow {
+    position: relative;
+}
+
+/* Wider gaps between blocks. */
+.section-content.has-flow,
+.has-flow .flex-column {
+    gap: var(--space-block);
+}
+
+/* The same spacing on pages without the spine. The Rehearsal Room keeps its own. */
+.section:not(#interactive-section) .section-content-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-block);
+}
+
+.flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.flow path {
+    fill: none;
+    stroke: var(--color-black);
+    stroke-width: 1;
+}
+
+.has-flow .timeline-line {
+    visibility: hidden;
+}
+
+/* The SVG draws these rules, so the CSS borders step aside. They keep their
+   width, so nothing shifts. */
+.has-flow .flex-column-item:has(> .text-style-quote) {
+    border-color: transparent;
+}
+
+/* A card's border is transparent until the SVG has finished drawing it. */
+.has-flow .grid-item {
+    border-color: transparent;
+    background-clip: padding-box;
+    transition: border-radius .3s ease;
+}
+
+.has-flow .grid-item.is-drawn {
+    border-color: var(--color-black);
+}
+
+.origin-tag {
+    width: fit-content;
+    grid-column: 1 / -1;
+    /* Right-aligned, on the same side as the Collect control */
+    margin: 0 0 0 auto;
+    color: var(--color-black);
+    padding: .5rem;
+    border: solid 1px var(--color-black);
+    background-color: var(--color-white);
 }
 
 .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--grid-gap);
 }
 
 .gallery-item {
     position: relative;
     display: flex;
     flex-direction: column;
+    align-self: start;
     transition: all .3s ease;
     overflow: hidden;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .gallery-item:hover {
-    border-radius: 30px;
+    transform: translate(0, -8px);
 }
 
 .gallery-item img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.gallery-item img:hover {
-    transform: scale(1.15);
+/* Portrait images keep an upright crop. */
+.gallery-item--portrait img {
+    aspect-ratio: 3 / 4;
 }
 
-.gallery-item figcaption {
-    display: none;
+.gallery-item img:hover {
+    transform: scale(1.05);
+}
+
+.gallery-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+/* No counter here, so the controls stay on the right. */
+/* .gallery-lightbox .media-lightbox-bar {
+    justify-content: flex-end;
+} */
+
+/* Extra room under the image for its caption, which wraps to the image's width. */
+.gallery-lightbox .media-lightbox-track {
+    --slide-height: calc(var(--doc-height) - 16rem);
+}
+
+.gallery-lightbox .media-lightbox-caption {
+    display: block;
+    width: 0;
+    min-width: 100%;
 }
 
 .gallery-item .interactive-item {
@@ -582,8 +1002,22 @@ main {
     right: 1rem;
 }
 
-.list-item {
-    gap: 2rem;
+/* The first four images fill a row; the rest follow as thumbnails, six to
+   a row. Twelve columns leave the first four the same width as a 4-column grid.
+   Small screens keep the plain grid, where thumbnails would be too small. */
+@media (min-width: 901px) {
+    .gallery-grid:not(.list-item) {
+        grid-template-columns: repeat(12, 1fr);
+    }
+
+    .gallery-grid:not(.list-item)>.gallery-item {
+        /* grid-column: span 3; */
+        grid-column: span 2;
+    }
+
+    .gallery-grid:not(.list-item)>.gallery-item:nth-of-type(n+7) {
+        grid-column: span 1;
+    }
 }
 
 .list-item-preview {
@@ -623,19 +1057,6 @@ main {
     object-fit: cover;
 }
 
-.list-item-preview .interactive-item {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-}
-
-.list-item-content {
-    grid-column: span 2;
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
-}
-
 .list-item-header .text-style-label {
     margin-bottom: 1rem;
 }
@@ -646,7 +1067,26 @@ main {
     gap: 1rem;
 }
 
-.footer {
+/* Video cards: the description shows once its video starts, until
+   another one does or there is a click
+   outside the card (script.js sets .is-active). */
+.video-card .list-item-description {
+    display: none;
+}
+
+.video-card.is-active .list-item-description {
+    display: flex;
+}
+
+/* A third of the page is narrow, so the control bar tightens up to leave
+   room for the seek bar. Full screen keeps the roomy one. */
+.video-card .video-player:not(:fullscreen) .video-controls {
+    gap: .5rem;
+    padding: .25rem .75rem;
+    margin: 6px;
+}
+
+.info {
     /* Sits still behind main; the Info button slides main up to reveal it. */
     position: fixed;
     inset: 0;
@@ -654,70 +1094,60 @@ main {
     height: var(--doc-height);
     overflow-y: auto;
     overscroll-behavior: contain;
-    visibility: hidden;
-    background: var(--color-black);
-    color: var(--color-white);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    /* background: var(--color-white); */
+    color: var(--color-black);
 }
 
-.footer-layout-wrapper {
+.info-layout-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 6rem;
-    padding: 8rem;
+    gap: var(--space-2xl);
+    padding: var(--space-3xl);
 }
 
-.footer-top {
+.info-top {
     display: grid;
     grid-template-columns: 4fr 2fr 2fr;
-    gap: 4rem;
+    gap: var(--space-xl);
 }
 
-.footer-block {
+.info-block {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-m);
 }
 
-.footer a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: solid 1px transparent;
-    transition: border-color .3s ease;
-}
-
-.footer a:hover,
-.footer a:focus-visible {
-    border-bottom-color: var(--color-white);
-}
-
-.footer-partner {
+.info-partner {
     display: flex;
     gap: 1rem;
     align-items: center;
 }
 
-.footer-links,
-.footer-credit-list,
-.footer-partner-list,
-.footer-legal {
+.info-links,
+.info-credit-list,
+.info-partner-list,
+.info-legal {
     list-style: none;
 }
 
-.footer-links,
-.footer-credit-list {
+.info-links,
+.info-credit-list {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
 
-.footer-partner-list {
+.info-partner-list {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3rem;
+    gap: var(--space-l);
 }
 
-.footer-partner img {
+.info-partner img {
     width: 100%;
     max-width: 8rem;
     height: auto;
@@ -725,36 +1155,36 @@ main {
     transition: opacity .3s ease;
 }
 
-.footer-partner img:hover {
+.info-partner img:hover {
     opacity: 1;
 }
 
-.footer-bottom {
+.info-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: var(--space-m);
     border-top: solid 1px var(--color-white);
-    padding-top: 2rem;
+    padding-top: var(--space-m);
 }
 
-.footer-legal {
+.info-legal {
     display: flex;
-    gap: 2rem;
+    gap: var(--space-m);
 }
 
 @media (max-width: 900px) {
 
-    .footer-layout-wrapper {
-        gap: 4rem;
-        padding: 4rem 2rem;
+    .info-layout-wrapper {
+        gap: var(--space-xl);
+        padding: var(--space-xl) var(--space-m);
     }
 
-    .footer-top {
+    .info-top {
         grid-template-columns: 1fr;
     }
 
-    .footer-bottom {
+    .info-bottom {
         flex-direction: column;
         align-items: flex-start;
     }
@@ -769,5 +1199,739 @@ main {
         transition-duration: .01ms;
         transform: none;
         filter: none;
+    }
+}
+
+.box-item {
+    height: fit-content;
+    max-width: 35vw;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--color-white);
+    /* border-radius: 30px;
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35); */
+    padding: var(--space-m);
+    overflow: hidden;
+    transition: all .3s ease;
+}
+
+.box-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.box-item-button {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-m);
+}
+
+/* ------------------------------------------------------------------
+   Media gallery (site/snippets/blocks/media-gallery.php)
+   Thumbnails with a vertical label beside them; a .box-item with the
+   title and text appears on hover; clicking opens the lightbox.
+   ------------------------------------------------------------------ */
+
+/* As many small thumbnails per row as fit the full width; the columns share out
+   the leftover space, so the rows always run edge to edge. */
+.media-gallery {
+    width: 100%;
+    align-self: stretch;
+}
+
+.media-gallery-grid {
+    --thumb-min: 12rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--thumb-min), 1fr));
+    gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.media-gallery-item {
+    --box-shift: 0px;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+/* The sequence number sits at the top left; a fixed width keeps every
+   thumbnail lined up, whether the number has one digit or two. */
+.media-gallery-number {
+    flex: none;
+    /* min-width: 1.5ch; */
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The hovered item rises above its neighbours, so its box can overlap them. */
+.media-gallery-item:hover,
+.media-gallery-item:focus-within {
+    z-index: 2;
+}
+
+.media-gallery-thumb {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        border-radius .3s ease,
+        box-shadow .3s ease;
+}
+
+.media-gallery-thumb img,
+.media-gallery-thumb video {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* aspect-ratio: 7 / 6;
+    object-fit: cover; */
+}
+
+.media-gallery-item:hover .media-gallery-thumb,
+.media-gallery-thumb:focus-visible {
+    transform: scale(1.1);
+}
+
+.media-gallery-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2rem;
+    height: 2rem;
+    padding: .5rem;
+    color: var(--color-white);
+    background: var(--color-black);
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+}
+
+/* Reuses the look of .box-item, but anchored to its thumbnail instead of the window. */
+.media-gallery-box.box-item {
+    position: absolute;
+    top: calc(100% - .5rem);
+    left: 50%;
+    width: 18rem;
+    max-width: min(24rem, 90vw);
+    transform: translate(calc(-50% + var(--box-shift)), .75rem);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity .3s ease,
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        visibility 0s .3s;
+}
+
+.media-gallery-box .box-item-text {
+    gap: .75rem;
+}
+
+.media-gallery-item:hover .media-gallery-box,
+.media-gallery-item:focus-within .media-gallery-box {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--box-shift)), 0);
+    transition:
+        opacity .3s ease,
+        transform .5s cubic-bezier(.34, 1.56, .64, 1),
+        visibility 0s;
+}
+
+/* Lightbox: a full-window <dialog>, so it sits above the transformed sections. */
+.media-lightbox {
+    width: 100vw;
+    height: var(--doc-height);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-black);
+    background: var(--color-white);
+}
+
+.media-lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    animation: media-lightbox-in .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.media-lightbox::backdrop {
+    background: transparent;
+}
+
+@keyframes media-lightbox-in {
+    from {
+        opacity: 0;
+        transform: scale(.98);
+    }
+}
+
+.media-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-m) var(--space-xl);
+}
+
+.media-lightbox-nav {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.media-lightbox-track {
+    --slide-height: calc(var(--doc-height) - 12rem);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0 var(--space-xl) var(--space-m);
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    /* scroll-snap-type: x mandatory; */
+    scroll-padding-inline: var(--space-xl);
+}
+
+.media-lightbox-slide {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    scroll-snap-align: center;
+}
+
+.media-lightbox-slide .interactive-item {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+.media-lightbox-slide>img {
+    display: block;
+    width: auto;
+    height: var(--slide-height);
+    max-width: 85vw;
+    object-fit: contain;
+}
+
+.media-lightbox-slide>.video-player {
+    width: min(85vw, calc(var(--slide-height) * 16 / 9));
+}
+
+.media-lightbox-slide video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: var(--slide-height);
+    object-fit: contain;
+    background: var(--color-black);
+}
+
+.media-lightbox-caption {
+    display: flex;
+    gap: .75rem;
+    align-items: baseline;
+    max-width: 85vw;
+}
+
+@media (max-width: 900px) {
+
+    /* No hover on touch screens: the title shows in the lightbox caption instead. */
+    .media-gallery-box.box-item {
+        display: none;
+    }
+
+    .media-lightbox-bar,
+    .media-lightbox-track {
+        padding-inline: var(--space-m);
+    }
+
+    .media-lightbox-track {
+        scroll-padding-inline: var(--space-m);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .media-gallery-thumb,
+    .media-gallery-box.box-item {
+        transition-duration: .01ms;
+    }
+
+    .media-lightbox[open] {
+        animation: none;
+    }
+}
+
+.circle-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.circle-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-xl) 0;
+}
+
+/* The ring is an inset 1px shadow, so the middle of the line sits half a pixel inside
+   the edge; items are placed on that same radius. */
+.circle-orbit {
+    position: relative;
+    width: min(calc(var(--doc-height) * .65), 100%);
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--color-black);
+}
+
+.has-flow .circle-orbit {
+    box-shadow: none;
+}
+
+.circle-item {
+    position: absolute;
+    left: calc(50% + (50% - .5px) * var(--x));
+    top: calc(50% + (50% - .5px) * var(--y));
+    width: 0;
+    height: 0;
+}
+
+.circle-item:has(.circle-item-label:hover, .circle-item-label:focus-visible, .circle-item-label.is-active) {
+    z-index: 1;
+}
+
+/* The dot marks the item's place on the ring; the label beside it is the button. */
+.circle-item-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: .9rem;
+    height: .9rem;
+    background: var(--color-black);
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition:
+        width .4s cubic-bezier(.34, 1.56, .64, 1),
+        height .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.circle-item:has(.circle-item-label.is-active) .circle-item-dot {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Sits left of the dot, vertically centred on it. `translate` is used rather than
+   `transform` so the .button hover lift (which lives on transform) still applies. */
+.circle-item-label {
+    position: absolute;
+    top: 0;
+    right: 1.05rem;
+    translate: 0 -50%;
+    border: 0;
+    color: inherit;
+}
+
+/* Items on the left half of the ring put their label on the right of the dot, towards
+   the centre (see circle.php). */
+.circle-item[data-label-side="right"] .circle-item-label {
+    right: auto;
+    left: 1.05rem;
+}
+
+.circle-item-label:focus-visible {
+    outline: none;
+}
+
+/* The panel is a non-modal box over the right of the circle, inside the block, so it
+   scrolls with the section. It is at least as tall as the stage and grows with its text. */
+.circle-panel {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto auto;
+    width: min(28rem, 100%);
+    height: auto;
+    min-height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: var(--color-black);
+    background: var(--color-white);
+    border: 1px solid var(--color-black);
+}
+
+.circle-panel[open] {
+    animation: circle-panel-in .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes circle-panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(2rem);
+    }
+}
+
+.circle-panel-inner {
+    position: relative;
+    padding: var(--space-m);
+}
+
+.circle-panel-close {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+}
+
+.circle-panel .close-button {
+    transform: none;
+}
+
+.circle-panel-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.circle-panel-intro,
+.circle-panel-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.circle-panel-notes ul {
+    list-style: disc;
+    padding-left: var(--space-m);
+}
+
+.circle-panel-notes ol {
+    list-style: decimal;
+    padding-left: var(--space-m);
+}
+
+/* Narrow screens: room is left beside the ring for the labels, and the panel
+   covers the whole width of the block. */
+@media (max-width: 900px) {
+    .circle {
+        --circle-dot: .75rem;
+    }
+
+    .circle-orbit {
+        width: min(calc(var(--doc-height) * .65), 70%);
+    }
+
+    .circle-panel {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .circle-panel[open] {
+        animation: none;
+    }
+
+    .circle-item-dot {
+        transition-duration: .01ms;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Audio table: one ruled row per file. The row being listened to opens
+   a second line with the transport.
+------------------------------------------------------------------ */
+.audio-table {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}
+
+.audio-table-row {
+    border-bottom: 1px solid var(--color-black);
+}
+
+.audio-main {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 4rem 11rem;
+    grid-template-areas: "toggle title duration collect";
+    align-items: baseline;
+    column-gap: var(--space-inner);
+    padding: 1rem 0;
+    cursor: pointer;
+}
+
+.audio-toggle {
+    grid-area: toggle;
+    align-self: start;
+}
+
+.audio-title {
+    grid-area: title;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.audio-duration {
+    grid-area: duration;
+    letter-spacing: 1px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The column has room for the button to open into, so nothing beside it moves.
+   The negative margin keeps the pill from making the row taller. */
+.audio-main .interactive-item {
+    grid-area: collect;
+    align-self: start;
+    justify-self: end;
+    margin-block: -.4rem;
+    cursor: default;
+}
+
+.audio-main .interactive-icon {
+    padding: 0 .5rem;
+}
+
+.audio-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 1.5rem;
+    color: var(--color-black);
+    cursor: pointer;
+}
+
+.audio-button:focus-visible,
+.audio-scrub:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+}
+
+.audio-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.audio-icon-pause,
+.audio-icon-muted,
+.audio-table-row.is-playing .audio-icon-play,
+.audio-table-row.is-muted .audio-icon-sound {
+    display: none;
+}
+
+.audio-table-row.is-playing .audio-icon-pause,
+.audio-table-row.is-muted .audio-icon-muted {
+    display: block;
+}
+
+/* 0fr to 1fr lets the line open to its own height; hidden keeps it out of the tab order. */
+.audio-transport {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .3s ease, visibility .3s;
+}
+
+.audio-table-row.is-active .audio-transport {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.audio-transport-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.audio-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inner);
+    padding: .25rem 0 1rem;
+}
+
+.audio-scrub {
+    --audio-progress: 0%;
+    flex: 1;
+    min-width: 0;
+    height: 2px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background: linear-gradient(to right,
+            var(--color-black) var(--audio-progress),
+            var(--color-accent) var(--audio-progress));
+}
+
+.audio-scrub::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: .75rem;
+    height: .75rem;
+    border-radius: 999px;
+    background: var(--color-black);
+}
+
+.audio-scrub::-moz-range-thumb {
+    width: .75rem;
+    height: .75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-black);
+}
+
+.audio-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Hovering a row fills its play button, lifts its title and brings out "Collect". The negative margin
+   lets the circle be taller than the line without moving anything. */
+.audio-toggle {
+    width: 2rem;
+    height: 2rem;
+    margin-block: -.25rem;
+    border-radius: 999px;
+    transition: background-color .3s ease, color .3s ease;
+}
+
+@media (hover: hover) {
+    .audio-table-row:hover .audio-toggle:not(:disabled) {
+        color: var(--color-white);
+        background: var(--color-black);
+    }
+
+    .audio-table-row:hover .interactive-button {
+        --button-shift: 0rem;
+        max-width: 12rem;
+        padding: .5rem 1rem;
+        opacity: 1;
+        filter: none;
+        background: var(--color-white);
+        pointer-events: auto;
+    }
+
+    /* The same lift, and the same springy ease, as .button. */
+    .audio-table-row:hover .audio-title {
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .audio-toggle,
+    .audio-title {
+        transition: none;
+    }
+
+    .audio-table-row:hover .audio-title {
+        transform: none;
+    }
+}
+
+/* Narrow: the title sits beside the button, the rest runs underneath. */
+@container (max-width: 700px) {
+    .audio-main {
+        grid-template-columns: 2rem minmax(0, 1fr);
+        grid-template-areas:
+            "toggle title"
+            ". duration"
+            ". collect";
+        column-gap: .75rem;
+        row-gap: .25rem;
+    }
+
+    .audio-duration {
+        text-align: left;
+    }
+
+    .audio-controls {
+        flex-wrap: wrap;
+        gap: .25rem;
+    }
+
+    .audio-controls .audio-button {
+        min-width: 1.75rem;
+    }
+
+    .audio-time {
+        margin: 0 auto;
+    }
+
+    .audio-scrub {
+        order: -1;
+        flex-basis: 100%;
+        margin: .5rem 0;
+    }
+}
+
+/* A collected row, or a podcast card: the card already frames it. */
+.podcast-card .audio-table-row,
+.collection-content .audio-table-row {
+    border-bottom: 0;
+}
+
+.podcast-card .audio-main {
+    padding: 0;
+}
+
+/* Covers belong to cards, in the grid or collected, not to table rows. */
+.audio-cover {
+    display: none;
+}
+
+.podcast-card .audio-cover,
+.collection-content .audio-cover {
+    display: block;
+    margin-bottom: var(--space-m);
+}
+
+.audio-cover img {
+    aspect-ratio: 1;
+}
+
+.collection-content .audio-main {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-areas:
+        "toggle title"
+        ". duration";
+    column-gap: .75rem;
+    row-gap: .25rem;
+    padding-top: 0;
+}
+
+.collection-content .audio-duration {
+    text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audio-transport {
+        transition: none;
     }
 }

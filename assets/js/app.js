@@ -1,8 +1,9 @@
 gsap.registerPlugin(SplitText);
 
-const PHRASE = "Climate ReAssemblies";
-
 const lineEl = document.getElementById('line');
+
+// The title comes from the CMS (Site title), so read it off the page.
+const PHRASE = lineEl.textContent.trim() || "Re-Staging Climate Assemblies";
 
 // Layout/state based on dynamic absolute-position slots with fixed ink gaps
 const state = {
@@ -12,7 +13,7 @@ const state = {
   order: [],           // position -> glyphIndex
   xPositions: [],      // position -> left x (px)
   initialOrder: [],
-  gapUnit: 2,   // base gap unit (px)
+  gapUnit: 2,   // base gap unit (px), set from the font size on layout
   letterGap: 1, // 1x unit between letters
   wordGap: 6    // 6x units between words
 };
@@ -68,11 +69,13 @@ const measureLine = () => {
 };
 
 const setupAbsoluteSlots = (glyphs) => {
-  const { containerRect } = measureLine();
   // Fix container height so absolutely positioned children don't collapse it
-  lineEl.style.height = `${containerRect.height}px`;
+  // (1em matches the title's line-height, and follows its font size)
+  lineEl.style.height = '1em';
 
   state.glyphs = glyphs;
+  // Gaps scale with the title: 2px at its full 32px size
+  state.gapUnit = parseFloat(getComputedStyle(lineEl).fontSize) / 16;
   // Create a cloned, tight-measure layer to estimate ink bounds
   const measureLayer = document.createElement('div');
   measureLayer.style.position = 'fixed';
@@ -94,11 +97,11 @@ const setupAbsoluteSlots = (glyphs) => {
     const box = document.createElement('span');
     box.textContent = ch;
     box.style.display = 'inline-block';
-    box.style.padding = '0 2px'; // guard for potential clipping
+    box.style.padding = `0 ${state.gapUnit}px`; // guard for potential clipping
     measureLayer.appendChild(box);
     const r = box.getBoundingClientRect();
     // approximate ink width as element width
-    state.widths[i] = r.width - 2; // remove artificial padding
+    state.widths[i] = r.width - state.gapUnit; // remove half the padding
     measureLayer.removeChild(box);
   }
   document.body.removeChild(measureLayer);
@@ -183,7 +186,7 @@ const planReassemblySlots = () => {
 
 const runCycle = () => {
   const measure = measureLine();
-  const vOffset = measure.fontHeight * 1.3;
+  const vOffset = measure.fontHeight * 0.5; // vertical offset for the motion track
   const canMoveUp = measure.containerRect.top - vOffset >= 0;
   const canMoveDown = measure.containerRect.bottom + vOffset <= window.innerHeight;
 
@@ -351,6 +354,17 @@ window.addEventListener('DOMContentLoaded', () => {
   const glyphs = createGlyphs(PHRASE);
   setupAbsoluteSlots(glyphs);
   startScheduler();
+
+  // The glyphs are placed in px, so lay them out again when the title changes
+  // size (e.g. a phone turned sideways).
+  let fontSize = getComputedStyle(lineEl).fontSize;
+  window.addEventListener('resize', () => {
+    const size = getComputedStyle(lineEl).fontSize;
+    if (size === fontSize) return;
+    fontSize = size;
+    state.glyphs.forEach(g => { gsap.killTweensOf(g); resetBlur(g); });
+    setupAbsoluteSlots(state.glyphs);
+  });
 });
 
 lineEl.addEventListener("mouseenter", () => {

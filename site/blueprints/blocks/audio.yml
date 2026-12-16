@@ -1,0 +1,17 @@
+name: Audio
+icon: headphones
+preview: fields
+wysiwyg: true
+fields:
+  heading:
+    label: Title
+    type: text
+    required: true
+  audio:
+    label: Audio file
+    help: MP3 or M4A play in every browser.
+    type: files
+    query: model.audio
+    multiple: false
+    uploads: audio
+    required: true
